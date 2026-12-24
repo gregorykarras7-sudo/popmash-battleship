@@ -37,16 +37,18 @@ select{font:inherit;font-weight:800;padding:10px 14px;border-radius:999px;border
 .cell.fx-hit,.cell.fx-sunk,.cell.fx-miss{z-index:4}
 .cell.fx-hit{animation:tileHit .85s cubic-bezier(.2,1.6,.4,1)}
 .cell.fx-sunk{animation:tileHit 1.05s cubic-bezier(.2,1.6,.4,1)}
-.cell.fx-miss{animation:tileSplash .65s ease-out}
+.cell.fx-miss{animation:tileSplash 1s ease-out;overflow:visible}
+.cell.fx-miss::before{content:'';position:absolute;inset:8%;border:3px solid rgba(0,220,255,.95);border-radius:50%;pointer-events:none;animation:rippleRing 1s ease-out forwards;box-shadow:0 0 14px rgba(0,180,255,.8),inset 0 0 10px rgba(0,180,255,.55)}
+@keyframes rippleRing{0%{opacity:1;transform:scale(.25)}55%{opacity:.9}100%{opacity:0;transform:scale(2.6)}}
 .cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after{position:absolute;inset:-55%;display:flex;align-items:center;justify-content:center;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.65)}
 .cell.fx-hit::after{content:'💥';font-size:2.35em;animation:tileBurst .85s ease-out forwards}
 .cell.fx-sunk::after{content:'🔥';font-size:2.6em;animation:tileBurst 1.05s ease-out forwards}
-.cell.fx-miss::after{content:'💦';font-size:1.45em;animation:tileSplashFx .65s ease-out forwards}
+.cell.fx-miss::after{content:'💦';font-size:2.1em;animation:tileSplashFx 1s ease-out forwards}
 @keyframes tileHit{0%{transform:scale(1) rotate(0)}25%{transform:scale(1.48) rotate(-7deg);box-shadow:0 0 0 4px #fff,0 0 26px 8px rgba(255,90,40,.95)}55%{transform:scale(1.22) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes tileBurst{0%{opacity:0;transform:scale(.35) rotate(-18deg)}30%{opacity:1;transform:scale(1.25) rotate(6deg)}100%{opacity:0;transform:scale(1.65) rotate(14deg)}}
-@keyframes tileSplash{0%{transform:scale(1)}35%{transform:scale(1.18) translateY(-2px);box-shadow:0 0 0 3px rgba(0,220,255,.9),0 0 16px 4px rgba(0,160,255,.75)}100%{transform:scale(1)}}
-@keyframes tileSplashFx{0%{opacity:0;transform:scale(.45) translateY(18%)}35%{opacity:1;transform:scale(1.05) translateY(-8%)}100%{opacity:0;transform:scale(1.25) translateY(-28%)}}
-@media (prefers-reduced-motion:reduce){.cell.preview,.cell.fx-hit,.cell.fx-sunk,.cell.fx-miss,.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after{animation:none}.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after{opacity:0}}
+@keyframes tileSplash{0%{transform:scale(1)}30%{transform:scale(1.32) translateY(-3px);background:radial-gradient(circle,#bff3ff,#0090ff 70%);box-shadow:0 0 0 4px rgba(0,220,255,.95),0 0 26px 8px rgba(0,160,255,.85)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes tileSplashFx{0%{opacity:0;transform:scale(.4) translateY(30%)}30%{opacity:1;transform:scale(1.35) translateY(-18%)}60%{opacity:1;transform:scale(1.1) translateY(-6%)}100%{opacity:0;transform:scale(1.45) translateY(-42%)}}
+@media (prefers-reduced-motion:reduce){.cell.preview,.cell.fx-hit,.cell.fx-sunk,.cell.fx-miss,.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after,.cell.fx-miss::before,.hull{animation:none}.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after,.cell.fx-miss::before{opacity:0}}
 #myGrid.placing{touch-action:none}
 .ships .btn.sel{outline:3px solid #fff;transform:scale(1.06)}
 .boardbox h3{text-align:center;margin-bottom:8px}
@@ -60,6 +62,32 @@ select{font:inherit;font-weight:800;padding:10px 14px;border-radius:999px;border
 .cell.miss{background:rgba(255,255,255,.14)}
 .cell.sunk{background:linear-gradient(160deg,#7a0d2e,#3d0518)}
 .cell.preview{outline:2px solid var(--gold);outline-offset:-2px}
+
+/* Futuristic 3D fleet: continuous CSS-3D hulls across ship cells */
+.grid{perspective:520px}
+.cell.ship{background:linear-gradient(160deg,rgba(0,90,150,.75),rgba(0,35,90,.85))}
+.hull{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:.92em;z-index:1;
+ background:linear-gradient(180deg,#f4fbff 0%,#9fdcff 18%,#2fb9ff 42%,#1266c9 68%,#083a7d 100%);
+ box-shadow:inset 0 3px 4px rgba(255,255,255,.95),inset 0 -6px 8px rgba(0,10,50,.75),inset 3px 0 5px rgba(255,255,255,.35),0 4px 7px rgba(0,0,0,.55),0 0 10px rgba(0,220,255,.45);
+ transform:translateZ(6px);animation:hullBob 2.6s ease-in-out infinite}
+.hull::before{content:'';position:absolute;left:8%;right:8%;top:46%;height:14%;border-radius:999px;background:linear-gradient(90deg,transparent,#00ffe0,#fff,#ff2d96,transparent);box-shadow:0 0 8px #00ffe0}
+.hull::after{content:'';position:absolute;width:22%;height:22%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#ff9d00);box-shadow:0 0 7px rgba(255,210,60,.95),inset 0 -2px 3px rgba(120,50,0,.6)}
+.hull.h{inset:13% -3%}
+.hull.v{inset:-3% 13%;background:linear-gradient(90deg,#f4fbff 0%,#9fdcff 18%,#2fb9ff 42%,#1266c9 68%,#083a7d 100%)}
+.hull.v::before{left:46%;right:auto;top:8%;bottom:8%;width:14%;height:auto;background:linear-gradient(180deg,transparent,#00ffe0,#fff,#ff2d96,transparent)}
+.hull.bow-h{clip-path:polygon(0 8%,62% 8%,100% 50%,62% 92%,0 92%)}
+.hull.stern-h{clip-path:polygon(0 50%,26% 4%,100% 4%,100% 96%,26% 96%);border-radius:6px 2px 2px 6px}
+.hull.bow-v{clip-path:polygon(8% 0,92% 0,92% 62%,50% 100%,8% 62%)}
+.hull.stern-v{clip-path:polygon(50% 0,96% 26%,96% 100%,4% 100%,4% 26%)}
+.hull.candy{background:linear-gradient(180deg,#fff0f8,#ffb3dd 20%,#ff2d96 48%,#a1005e 75%,#4d0030)}
+.hull.candy.v{background:linear-gradient(90deg,#fff0f8,#ffb3dd 20%,#ff2d96 48%,#a1005e 75%,#4d0030)}
+.hull.damaged{filter:saturate(.55) brightness(.72)}
+.cell.preview .hull{opacity:.92}
+.cell.preview.bad .hull{background:linear-gradient(180deg,#ffe2dc,#ff8a7a 35%,#d92d20 70%,#6d0d05)}
+@keyframes hullBob{0%,100%{transform:translateZ(6px) translateY(0)}50%{transform:translateZ(9px) translateY(-1px)}}
+.fleetshow{display:flex;justify-content:center;gap:10px;font-size:30px;margin:8px 0 2px;filter:drop-shadow(0 6px 8px rgba(0,220,255,.35))}
+.fleetshow span{display:inline-block;animation:hullBob 2.6s ease-in-out infinite}
+.fleetshow span:nth-child(2){animation-delay:.35s}.fleetshow span:nth-child(3){animation-delay:.7s}.fleetshow span:nth-child(4){animation-delay:1.05s}
 .ships{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 input{font:inherit;font-weight:700;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--text);text-align:center}
 .hidden{display:none!important}
@@ -69,6 +97,7 @@ footer a{color:var(--cyan)}
 </style></head><body><div class="wrap">
 <header><h1>🍿 POPMASH BATTLESHIP 🍬</h1><div class="tag">Hide your popcorn fleet. Sink the candy fleet!</div></header>
 <section id="home" class="card center">
+<div class="fleetshow" aria-hidden="true"><span>🛸</span><span>🚀</span><span>🛰️</span><span>🍿</span></div>
 <p class="muted" id="homeBlurb">Place your ships, then take turns firing. First to sink the whole fleet wins.</p>
 <div class="gridbox"><label for="gridSel">▦ Board size</label><br><select id="gridSel">
 <option value="8">⚡ 8×8 Quick — 4 ships</option>
@@ -98,7 +127,7 @@ footer a{color:var(--cyan)}
 <p>4️⃣ Faster: <b>tap and hold</b> a ship, drag it where you want, and release to place it. 🎲 <b>Random</b> places the whole fleet; 🧹 <b>Clear</b> starts placement over.</p>
 <p>5️⃣ All ships placed? Tap the big ⚔️ <b>Start battle</b>.</p>
 <p>▦ <b>Board size</b> (home screen): ⚡ 8×8 Quick (4 ships), ⭐ 10×10 Classic (5 ships), 🌊 12×12 Big (6 ships, incl. a 6-long flagship). Friend games use the room host's board size automatically.</p>
-<p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 hit, 💦 miss, 🔥 sunk! First to sink the whole fleet wins.</p>
+<p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 hit, 💦 big splash + ripple on every miss, 🔥 sunk! Your fleet is a futuristic popcorn armada; theirs is candy-tech. First to sink the whole fleet wins.</p>
 <p>📐 Screen size menu + slider above your board fits both boards to your screen width/height (saved) — that's how big it looks on screen; ▦ grid size (8/10/12) is picked on the home screen. Friend games: your fleet stays hidden on your phone — only shots are sent.</p>
 </div>
 </section>
@@ -135,19 +164,19 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.0.6%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.0.7%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.6</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.7</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.0.6';
+var APP_VERSION='v1.0.7';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
- '8':{label:'8×8 Quick',ships:[{name:'Battleship',icon:'🚢',len:4},{name:'Cruiser',icon:'⛴️',len:3},{name:'Submarine',icon:'🐠',len:3},{name:'Destroyer',icon:'🛥️',len:2}]},
- '10':{label:'10×10 Classic',ships:[{name:'Carrier',icon:'🛳️',len:5},{name:'Battleship',icon:'🚢',len:4},{name:'Cruiser',icon:'⛴️',len:3},{name:'Submarine',icon:'🐠',len:3},{name:'Destroyer',icon:'🛥️',len:2}]},
- '12':{label:'12×12 Big',ships:[{name:'Flagship',icon:'👑',len:6},{name:'Carrier',icon:'🛳️',len:5},{name:'Battleship',icon:'🚢',len:4},{name:'Cruiser',icon:'⛴️',len:3},{name:'Submarine',icon:'🐠',len:3},{name:'Destroyer',icon:'🛥️',len:2}]}
+ '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
+ '10':{label:'10×10 Classic',ships:[{name:'Nebula Carrier',icon:'🛸',len:5},{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
+ '12':{label:'12×12 Big',ships:[{name:'Popcorn Flagship',icon:'👑',len:6},{name:'Nebula Carrier',icon:'🛸',len:5},{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]}
 };
 var gridPref=localStorage.getItem('popmash_battleship_grid')||'10';
 if(!VARIANTS[gridPref])gridPref='10';
@@ -182,15 +211,19 @@ function sfx(k){if(k==='hit'){beep(160,.25,'sawtooth',.18);beep(80,.3,'square',.
 function showTileFx(board,i,type){lastFx={board:board,i:i,type:type,id:Date.now()+'-'+Math.random()};
  clearTimeout(fxTimer);fxTimer=setTimeout(function(){lastFx=null;
   document.querySelectorAll('.fx-hit,.fx-miss,.fx-sunk').forEach(function(el){el.classList.remove('fx-hit','fx-miss','fx-sunk');});},1100);}
+function hullSpan(cells,i,icon,extra){var pos=cells.indexOf(i),h=cells.length<2||rc(cells[0])[0]===rc(cells[1])[0];
+ var part=cells.length===1?'':pos===0?'stern':pos===cells.length-1?'bow':'mid';
+ var sp=document.createElement('span');sp.className='hull '+(h?'h':'v')+(part&&part!=='mid'?' '+part+'-'+(h?'h':'v'):'')+(extra?' '+extra:'');
+ sp.textContent=pos===Math.floor(cells.length/2)?icon:'';return sp;}
 function cellEl(board,i){var d=document.createElement('div');d.className='cell';d.dataset.i=i;
  if(board==='me'){var s=shipAt(G.myShips,i),shot=G.foeShots[i];
-  if(s>=0){d.classList.add('ship');d.textContent='🍿';if(G.myShips[s].hits>=SHIPS()[s].len)d.classList.add('sunk');}
-  if(shot==='hit'){d.classList.add('hit');d.textContent='💥';}else if(shot==='miss'){d.classList.add('miss');d.textContent='💦';}
+  if(s>=0){d.classList.add('ship');d.appendChild(hullSpan(G.myShips[s].cells,i,SHIPS()[s].icon,shot==='hit'||shot==='sunk'?'damaged':''));if(G.myShips[s].hits>=SHIPS()[s].len)d.classList.add('sunk');}
+  if(shot==='hit'||shot==='sunk'){var m=document.createElement('span');m.style.cssText='position:relative;z-index:3';m.textContent='💥';d.appendChild(m);d.classList.add('hit');}else if(shot==='miss'){d.classList.add('miss');d.textContent='💦';}
   if(G.phase==='place'){var pp=rc(i);if(canPlace(G.myShips,selShip,pp[0],pp[1],horiz))d.classList.add('anchor');}
-  if(preview&&preview.indexOf(i)>=0){d.classList.add('preview');if(!previewOk)d.classList.add('bad');d.textContent=previewOk?SHIPS()[selShip].icon:'✖';}
+  if(preview&&preview.indexOf(i)>=0){d.classList.add('preview');if(!previewOk)d.classList.add('bad');d.innerHTML='';d.appendChild(hullSpan(preview,i,previewOk?SHIPS()[selShip].icon:'✖',''));}
  }else{var sh=G.myShots[i];
   if(sh==='hit'){d.classList.add('hit');d.textContent='💥';}else if(sh==='miss'){d.classList.add('miss');d.textContent='💦';}
-  else if(sh==='sunk'){d.classList.add('sunk');d.textContent='🔥';}}
+  else if(sh==='sunk'){d.classList.add('sunk');d.appendChild(hullSpan([i],i,'🍬','candy damaged'));}}
  if(lastFx&&lastFx.board===board&&lastFx.i===i)d.classList.add('fx-'+lastFx.type);
  return d;}
 function render(){if(!G)return;var mg=$('myGrid'),eg=$('enemyGrid');mg.innerHTML='';eg.innerHTML='';
