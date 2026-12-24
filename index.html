@@ -153,7 +153,7 @@ footer a{color:var(--cyan)}
 <p>1️⃣ Tap <b>🚀 Your ships</b> to slide the ship list open or closed, then tap a ship (it lights up gold).</p>
 <p>2️⃣ Tap a tile on <b>your board (top)</b> to preview the ship there. Green = it fits, red = it doesn't.</p>
 <p>3️⃣ Tap the preview ship again (or its tray button) to rotate ↔️ sideways / ↕️ up-down. Happy? Tap <b>✅ Accept placement</b>.</p>
-<p>4️⃣ Faster: <b>tap and hold</b> a ship, drag it where you want, and release to place it. 🎲 <b>Random</b> places the whole fleet; 🧹 <b>Clear</b> starts placement over.</p>
+<p>4️⃣ Faster: <b>tap and hold</b> a ship, drag it where you want (the boat centres under your finger), and release to place it. 🎲 <b>Random</b> places the whole fleet; 🧹 <b>Clear</b> starts placement over.</p>
 <p>5️⃣ All ships placed? Tap the big ⚔️ <b>Start battle</b>.</p>
 <p>▦ <b>Board size</b> (home screen): ⚡ 8×8 Quick (4 ships), ⭐ 10×10 Classic (5 ships), 🌊 12×12 Big (6 ships, incl. a 6-long flagship). Friend games use the room host's board size automatically.</p>
 <p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 hit, 💦 big splash + ripple on every miss, 🔥 sunk! Your fleet is a futuristic popcorn armada; theirs is candy-tech. First to sink the whole fleet wins.</p>
@@ -166,7 +166,7 @@ footer a{color:var(--cyan)}
 <div id="placeStep">Place your fleet 🍿</div>
 <div class="slidedrop" id="stepsDrop">
 <button type="button" id="stepsToggle" aria-expanded="false" aria-controls="stepsPanel"><span>ℹ️ Placement steps</span><span class="chev" aria-hidden="true">▾</span></button>
-<div class="slidepanel" id="stepsPanel"><div class="slidepanel-inner"><p class="steps">1️⃣ Tap a tile to preview &nbsp;→&nbsp; 2️⃣ Tap the ship again to rotate ↔️/↕️ &nbsp;→&nbsp; 3️⃣ ✅ Accept placement<br><span class="muted">Or tap-hold, drag, and release to place.</span></p></div></div>
+<div class="slidepanel" id="stepsPanel"><div class="slidepanel-inner"><p class="steps">1️⃣ Tap a tile to preview &nbsp;→&nbsp; 2️⃣ Tap the ship again to rotate ↔️/↕️ &nbsp;→&nbsp; 3️⃣ ✅ Accept placement<br><span class="muted">Or tap-hold, drag (boat centres under your finger), and release to place.</span></p></div></div>
 </div>
 <div class="fleetdrop open" id="fleetDrop">
 <button type="button" id="fleetToggle" aria-expanded="true" aria-controls="fleetPanel"><span id="fleetToggleLabel">🚀 Your ships</span><span id="fleetChevron" aria-hidden="true">▾</span></button>
@@ -203,14 +203,14 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.1.0%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.1.1%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.0</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.1</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.0';
+var APP_VERSION='v1.1.1';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
@@ -312,14 +312,24 @@ function paintPreview(){var kids=$('myGrid').children;
   kids[i].textContent=on?(previewOk?SHIPS()[selShip].icon:'✖'):myCellText(i);}}
 function setPreview(i){previewAnchor=i;var p=rc(i);var ok=canPlace(G.myShips,selShip,p[0],p[1],horiz);
  preview=ok||rawCells(selShip,p[0],p[1],horiz);previewOk=!!ok;paintPreview();updatePlacementUI();}
+/* Dragging: the boat's centre sits under the finger and moves from its centre.
+   Anchor is offset back by half the ship length (clamped at board edges). */
+function setPreviewCentered(i){var len=SHIPS()[selShip].len,off=Math.floor(len/2),p=rc(i);
+ var r=horiz?p[0]:p[0]-off,c=horiz?p[1]-off:p[1];
+ r=Math.max(0,Math.min(r,horiz?N()-1:N()-len));
+ c=Math.max(0,Math.min(c,horiz?N()-len:N()-1));
+ setPreview(idx(r,c));}
+function previewCenter(){if(previewAnchor===null)return null;
+ var off=Math.floor(SHIPS()[selShip].len/2),p=rc(previewAnchor);
+ return idx(horiz?p[0]:p[0]+off,horiz?p[1]+off:p[1]);}
 function clearPreview(){preview=null;previewOk=false;previewAnchor=null;paintPreview();updatePlacementUI();}
 function selectShip(i,showExisting){selShip=i;
  if(showExisting&&G.myShips[i].cells.length){horiz=shipHoriz(i);previewAnchor=G.myShips[i].cells[0];
   preview=G.myShips[i].cells.slice();previewOk=true;}
  else{preview=null;previewOk=false;previewAnchor=null;}
  paintPreview();updatePlacementUI();}
-function rotatePreview(){if(!G||G.phase!=='place')return;horiz=!horiz;sfx('tap');
- if(previewAnchor!==null)setPreview(previewAnchor);else{paintPreview();updatePlacementUI();}
+function rotatePreview(){if(!G||G.phase!=='place')return;var centre=previewCenter();horiz=!horiz;sfx('tap');
+ if(centre!==null)setPreviewCentered(centre);else{paintPreview();updatePlacementUI();}
  status(preview?(previewOk?('🔄 Now '+(horiz?'↔️ sideways':'↕️ up-down')+' — ✅ Accept placement when ready')
   :('🔄 Now '+(horiz?'↔️ sideways':'↕️ up-down')+" — still doesn't fit, tap another tile"))
   :(horiz?'↔️ Ship sideways — tap a tile':'↕️ Ship up-down — tap a tile'));}
@@ -349,26 +359,26 @@ $('myGrid').addEventListener('pointerdown',function(e){if(!G||G.phase!=='place')
   status('✋ Drag to relocate — release to place');},280);});
 $('myGrid').addEventListener('pointermove',function(e){if(!G||G.phase!=='place'||!boardPointer)return;
  if(Math.hypot(e.clientX-boardPointer.x,e.clientY-boardPointer.y)>12)boardPointer.moved=true;
- var i=cellFromEvent(e);if(i!==null&&(boardPointer.hold||boardPointer.moved)){boardPointer.i=i;setPreview(i);}});
+ var i=cellFromEvent(e);if(i!==null&&(boardPointer.hold||boardPointer.moved)){boardPointer.i=i;setPreviewCentered(i);}});
 $('myGrid').addEventListener('pointerup',function(e){if(!G||G.phase!=='place'||!boardPointer)return;
  clearTimeout(holdTimer);var bp=boardPointer;boardPointer=null;
  var i=cellFromEvent(e);if(i===null)i=bp.i;
- if(bp.hold){setPreview(i);
+ if(bp.hold){setPreviewCentered(i);
   if(!commitPreview())status("⚠️ Doesn't fit there — tap the ship to rotate, drag again, or tap another tile.");}
  else if(bp.wasPreview&&!bp.moved)rotatePreview();
  else if(bp.keepPreview&&!bp.moved)status('👀 '+SHIPS()[selShip].name+' selected — tap it again to rotate, drag to move, or ✅ Accept');
- else{setPreview(i);status(previewOk?'👀 Preview set — tap the ship to rotate, or ✅ Accept placement'
+ else{if(bp.moved)setPreviewCentered(i);else setPreview(i);status(previewOk?'👀 Preview set — tap the ship to rotate, or ✅ Accept placement'
    :"⚠️ Doesn't fit there — tap the ship to rotate or tap another tile.");}});
 $('myGrid').addEventListener('pointercancel',function(){clearTimeout(holdTimer);boardPointer=null;});
 document.addEventListener('pointermove',function(e){if(!trayPointer||!G||G.phase!=='place')return;
  var i=cellFromEvent(e);
  if(i!==null&&(trayPointer.dragging||Math.hypot(e.clientX-trayPointer.x,e.clientY-trayPointer.y)>12)){
-  trayPointer.dragging=true;setPreview(i);}});
+  trayPointer.dragging=true;setPreviewCentered(i);}});
 document.addEventListener('pointerup',function(e){if(!trayPointer)return;
  var tp=trayPointer;trayPointer=null;suppressTrayClickUntil=Date.now()+450;
  if(!G||G.phase!=='place')return;
  var i=cellFromEvent(e);
- if(tp.dragging&&i!==null){setPreview(i);
+ if(tp.dragging&&i!==null){setPreviewCentered(i);
   if(!commitPreview())status("⚠️ Doesn't fit there — tap the ship to rotate or tap another tile.");}
  else if(tp.wasSel&&i===null)rotatePreview();});
 $('fleetToggle').onclick=function(){fleetOpen=!fleetOpen;try{localStorage.setItem('popmash_battleship_fleet_open',fleetOpen?'open':'closed');}catch(e){}applyFleetOpen();sfx('tap');};
