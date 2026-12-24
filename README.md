@@ -1,3 +1,3 @@
-# PopMash Battleship v1.0.3
-Popcorn vs candy fleet Battleship for PopMash Games. Place 5 ships, vs AI (hunt/target) or Play a Friend over MQTT — fleets never leave the phone, only shots/results are sent. Sounds + music cycle, install/share/support, GoatCounter path /popmashbattleship/, home-first, refresh resume via localStorage.
+# PopMash Battleship v1.0.4
+Popcorn vs candy fleet Battleship for PopMash Games. Board size box on home screen (like LuminaChess presets): 8×8 Quick (4 ships: 4/3/3/2), 10×10 Classic (5 ships: 5/4/3/3/2), 12×12 Big (6 ships: 6/5/4/3/3/2) — choice persisted in localStorage. Vs AI (hunt/target) or Play a Friend over MQTT; friend rooms use the host's board size automatically (grid sent in hello/ready, guest adopts + re-places). Fleets never leave the phone, only shots/results are sent. Sounds + music cycle, install/share/support, GoatCounter path /popmashbattleship/, home-first, refresh resume via localStorage.
 Live: https://popmashbattleship.pages.dev/
