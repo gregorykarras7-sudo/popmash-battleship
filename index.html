@@ -164,14 +164,14 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.0.7%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.0.8%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.7</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.8</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.0.7';
+var APP_VERSION='v1.0.8';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
@@ -451,7 +451,7 @@ applySize();showHome();
 <script>
 (function(){
 'use strict';
-var CFG={"key": "popmashbattleship_music_track_v1", "defaultIdx": 0, "tracks": [{"name": "Popcorn Pop", "icon": "🍿", "type": "pop", "interval": 300, "chords": [[261.63, 329.63, 392.0, 523.25], [349.23, 440.0, 523.25, 698.46], [392.0, 493.88, 587.33, 783.99], [440.0, 523.25, 659.25, 880.0]]}, {"name": "Cabin Guitar", "icon": "🎸", "type": "pluck", "interval": 400, "chords": [[196.0, 246.94, 293.66, 392.0], [261.63, 329.63, 392.0, 523.25], [164.81, 246.94, 329.63, 392.0], [146.83, 220.0, 293.66, 369.99]]}, {"name": "Calm Piano", "icon": "🎹", "type": "piano", "interval": 460, "chords": [[261.63, 329.63, 392.0, 493.88], [220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63], [196.0, 246.94, 293.66, 329.63]]}]};
+var CFG={"key": "popmashbattleship_music_track_v1", "defaultIdx": 0, "tracks": [{"name": "Deep Sonar", "icon": "\ud83d\udce1", "type": "suspense", "interval": 285, "chords": [[73.42, 146.83, 174.61, 220.0], [58.27, 116.54, 146.83, 174.61], [49.0, 98.0, 116.54, 146.83], [55.0, 110.0, 130.81, 155.56]]}, {"name": "Battle Stations", "icon": "\ud83d\udea8", "type": "suspense", "interval": 235, "chords": [[82.41, 164.81, 196.0, 246.94], [69.3, 138.59, 164.81, 196.0], [82.41, 164.81, 196.0, 233.08], [61.74, 123.47, 146.83, 185.0]]}, {"name": "Midnight Ambush", "icon": "\ud83c\udf11", "type": "suspense", "interval": 345, "chords": [[65.41, 130.81, 155.56, 196.0], [51.91, 103.83, 130.81, 155.56], [43.65, 87.31, 103.83, 130.81], [49.0, 98.0, 123.47, 146.83]]}]};
 var tracks=CFG.tracks, key=CFG.key;
 var idx=CFG.defaultIdx;
 try{var saved=localStorage.getItem(key);
@@ -526,6 +526,14 @@ function tick(){
     if(pos===0)chord.forEach(function(fr,i){note(fr,t+i*0.12,7.5,0.045);});
     if(pos===8)note(chord[0]/2,t,4.5,0.09);
     if(pos===12)note(chord[3]*2,t,3.0,0.026);
+  }else if(tr.type==='suspense'){
+    // Edgy naval tension: low pulsing bass, minor/diminished stabs, sonar ping, noise ticks.
+    if(pos%2===0)note(chord[0],t,0.42,0.17,'sawtooth');
+    if(pos%4===2)note(chord[0]*1.5,t,0.3,0.07,'square');
+    if(pos===0||pos===10)chord.slice(1).forEach(function(fr,i){note(fr,t+i*0.025,1.7,0.045,'triangle');});
+    if(pos===6||pos===14)note(chord[3]*4,t,0.9,0.028); /* sonar ping */
+    if(pos===12)note(chord[2]*2,t,1.2,0.04,'triangle');
+    if(pos%4===3)brush(t,0.012);
   }else{ /* pop */
     if(pos%4===0)note(chord[0]/2*(pos===8?2:1),t,0.9,0.13,'triangle');
     if(pos===4||pos===12)chord.forEach(function(fr){note(fr,t,0.7,0.035,'triangle');});
