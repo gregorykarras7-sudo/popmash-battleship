@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PopMash Battleship — Popcorn vs Candy Fleet</title>
+<meta name="description" content="Free Battleship in your browser: hide your popcorn fleet, sink the candy fleet. Vs computer or Play a Friend with a link.">
+<meta name="theme-color" content="#0a0c28">
+<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website"><meta property="og:title" content="PopMash Battleship — Popcorn vs Candy Fleet">
+<meta property="og:description" content="Hide your popcorn fleet. Sink the candy fleet. Free, no download — vs computer or a friend.">
+<meta property="og:url" content="https://popmashbattleship.pages.dev/"><meta property="og:image" content="https://popmashbattleship.pages.dev/og-card.svg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0c28;--cyan:#00dcff;--violet:#a06bff;--pink:#ff2d96;--gold:#ffd23c;--text:#f2f5ff;--muted:#aab6e8;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.16)}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(900px 500px at 50% -10%,rgba(160,107,255,.35),transparent 60%),radial-gradient(700px 400px at 90% 110%,rgba(255,45,150,.25),transparent 60%),var(--bg);color:var(--text);min-height:100dvh}
+.wrap{max-width:760px;margin:0 auto;padding:20px 14px 36px}
+header{text-align:center}h1{font-size:clamp(30px,8vw,48px);letter-spacing:1px;background:linear-gradient(92deg,var(--cyan),#fff 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--gold);font-weight:800;font-size:18px;margin:4px 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;backdrop-filter:blur(8px)}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:17px;padding:13px 20px;border-radius:999px;color:#0a0c28;background:var(--cyan);margin:5px;text-decoration:none}
+.btn.pink{background:var(--pink);color:#fff}.btn.gold{background:var(--gold)}.btn.ghost{background:rgba(255,255,255,.1);color:var(--text);border:1px solid var(--line)}
+.btn.small{padding:9px 14px;font-size:15px}.btn:disabled{opacity:.45;cursor:default}
+.center{text-align:center}.muted{color:var(--muted);font-weight:600}
+#status{font-size:19px;font-weight:800;text-align:center;min-height:28px;margin:8px 0;word-break:break-word}
+.boards{display:grid;gap:16px}
+@media(min-width:640px){.boards{grid-template-columns:1fr 1fr}}
+.boardbox h3{text-align:center;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;aspect-ratio:1}
+.cell{border:1px solid rgba(0,220,255,.25);background:linear-gradient(160deg,rgba(0,80,160,.55),rgba(0,40,110,.65));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,3.4vw,20px);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.cell.ship{background:linear-gradient(160deg,#ffe9a8,#ffb84d)}
+.cell.hit{background:linear-gradient(160deg,#ff5a3c,#c21807)}
+.cell.miss{background:rgba(255,255,255,.14)}
+.cell.sunk{background:linear-gradient(160deg,#7a0d2e,#3d0518)}
+.cell.preview{outline:2px solid var(--gold);outline-offset:-2px}
+.ships{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+input{font:inherit;font-weight:700;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--text);text-align:center}
+.hidden{display:none!important}
+footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}
+footer a{color:var(--cyan)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+</style></head><body><div class="wrap">
+<header><h1>🍿 POPMASH BATTLESHIP 🍬</h1><div class="tag">Hide your popcorn fleet. Sink the candy fleet!</div></header>
+<section id="home" class="card center">
+<p class="muted">Place 5 ships, then take turns firing. First to sink the whole fleet wins.</p>
+<div style="margin:14px 0">
+<button class="btn" id="btnAI">🤖 Vs Computer</button>
+<button class="btn pink" id="btnFriend">👥 Play a Friend</button>
+<button class="btn gold hidden" id="btnResume">▶ Resume game</button>
+</div>
+<div id="friendBox" class="hidden">
+<p class="muted">Create a room and send the link — or enter a friend's code.</p>
+<button class="btn small" id="btnCreate">Create room</button>
+<div class="row"><input id="joinCode" placeholder="ROOM CODE" maxlength="6" style="text-transform:uppercase;width:150px"><button class="btn small ghost" id="btnJoin">Join</button></div>
+</div>
+<div class="row">
+<button class="btn small ghost" data-music-btn>🎵 Music</button>
+<button class="btn small ghost" id="soundBtn">🔊 Sound: ON</button>
+<button class="btn small ghost" id="helpBtn">❓ How to play</button>
+</div>
+<div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
+<p>1️⃣ Tap a ship, tap your board to place it. 🔄 Rotate flips it. 🎲 Random places all.</p>
+<p>2️⃣ Tap <b>Start battle</b>. Tap the enemy board to fire — 💥 hit, 💦 miss, 🔥 sunk!</p>
+<p>3️⃣ Friend games: your fleet stays hidden on your phone — only shots are sent.</p>
+</div>
+</section>
+<section id="game" class="hidden">
+<div id="status"></div>
+<div id="placeBar" class="card center">
+<div class="ships" id="shipTray"></div>
+<div class="row">
+<button class="btn small ghost" id="rotateBtn">🔄 Rotate</button>
+<button class="btn small ghost" id="randomBtn">🎲 Random</button>
+<button class="btn small ghost" id="clearBtn">🧹 Clear</button>
+<button class="btn small gold" id="startBtn" disabled>⚔️ Start battle</button>
+</div></div>
+<div class="boards">
+<div class="boardbox"><h3 id="enemyTitle">🍬 Candy fleet — tap to fire!</h3><div class="grid" id="enemyGrid"></div></div>
+<div class="boardbox"><h3>🍿 Your popcorn fleet</h3><div class="grid" id="myGrid"></div></div>
+</div>
+<div class="card center"><div class="row">
+<button class="btn small ghost" id="homeBtn">🏠 Home</button>
+<button class="btn small ghost" id="newBtn">🔁 New game</button>
+<button class="btn small ghost" data-music-btn>🎵 Music</button>
+</div><p class="muted" id="score"></p></div>
+</section>
+<footer>
+<div class="row">
+<button class="btn small gold" id="shareBtn">🔗 Share</button>
+<button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.0.0%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+</div>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.0</span></p>
+</footer>
+</div>
+<script>
+'use strict';
+var APP_VERSION='v1.0.0';
+var $=function(id){return document.getElementById(id)};
+var SHIPS=[{name:'Carrier',icon:'🛳️',len:5},{name:'Battleship',icon:'🚢',len:4},{name:'Cruiser',icon:'⛴️',len:3},{name:'Submarine',icon:'🐠',len:3},{name:'Destroyer',icon:'🛥️',len:2}];
+var SAVE='popmash_battleship_save_v1';
+var G=null,selShip=0,horiz=true,preview=null;
+var soundOn=localStorage.getItem('popmash_battleship_sound')!=='off';
+function idx(r,c){return r*10+c} function rc(i){return[Math.floor(i/10),i%10]}
+function emptyShips(){return SHIPS.map(function(){return{cells:[],hits:0}})}
+function newGame(mode){G={mode:mode,phase:'place',myShips:emptyShips(),myShots:{},foeShots:{},turn:'me',aiShips:null,aiMem:{targets:[]},room:null,role:null,foeName:'Candy fleet',ready:false,foeReady:false,seq:0,foeSunk:0};selShip=0;save();showGame();render();}
+function save(){try{if(G)localStorage.setItem(SAVE,JSON.stringify(G));}catch(e){}}
+function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.myShips)return s;}catch(e){}return null;}
+function showGame(){$('home').classList.add('hidden');$('game').classList.remove('hidden');}
+function showHome(){$('game').classList.add('hidden');$('home').classList.remove('hidden');$('btnResume').classList.toggle('hidden',!loadSave());}
+function shipAt(ships,i){for(var s=0;s<ships.length;s++)if(ships[s].cells.indexOf(i)>=0)return s;return -1;}
+function canPlace(ships,si,r,c,h){var len=SHIPS[si].len,cells=[];for(var k=0;k<len;k++){var rr=h?r:r+k,cc=h?c+k:c;if(rr>9||cc>9)return null;var i=idx(rr,cc);var o=shipAt(ships,i);if(o>=0&&o!==si)return null;cells.push(i);}return cells;}
+function randomFleet(){var ships=emptyShips();for(var s=0;s<SHIPS.length;s++){var cells=null,t=0;while(!cells&&t++<500)cells=canPlace(ships,s,Math.floor(Math.random()*10),Math.floor(Math.random()*10),Math.random()<.5);ships[s].cells=cells;}return ships;}
+function allPlaced(){return G.myShips.every(function(s,i){return s.cells.length===SHIPS[i].len;});}
+function sunkCount(ships){return ships.filter(function(s,i){return s.hits>=SHIPS[i].len;}).length;}
+function status(t){$('status').textContent=t;}
+var actx=null;
+function beep(f,d,type,g){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),gn=actx.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(g||.12,actx.currentTime);gn.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(d||.15));o.connect(gn);gn.connect(actx.destination);o.start();o.stop(actx.currentTime+(d||.15));}catch(e){}}
+function sfx(k){if(k==='hit'){beep(160,.25,'sawtooth',.18);beep(80,.3,'square',.12);}else if(k==='miss')beep(520,.18,'sine',.08);else if(k==='sunk'){[392,330,262,196].forEach(function(f,i){setTimeout(function(){beep(f,.25,'triangle',.15)},i*140)});}else if(k==='place')beep(660,.1,'triangle',.1);else if(k==='win'){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,.3,'triangle',.15)},i*160)});}else beep(440,.08,'sine',.06);if(navigator.vibrate&&k==='hit')navigator.vibrate(60);}
+function cellEl(board,i){var d=document.createElement('div');d.className='cell';d.dataset.i=i;
+ if(board==='me'){var s=shipAt(G.myShips,i),shot=G.foeShots[i];
+  if(s>=0){d.classList.add('ship');d.textContent='🍿';if(G.myShips[s].hits>=SHIPS[s].len)d.classList.add('sunk');}
+  if(shot==='hit'){d.classList.add('hit');d.textContent='💥';}else if(shot==='miss'){d.classList.add('miss');d.textContent='💦';}
+  if(preview&&preview.indexOf(i)>=0)d.classList.add('preview');
+ }else{var sh=G.myShots[i];
+  if(sh==='hit'){d.classList.add('hit');d.textContent='💥';}else if(sh==='miss'){d.classList.add('miss');d.textContent='💦';}
+  else if(sh==='sunk'){d.classList.add('sunk');d.textContent='🔥';}}
+ return d;}
+function render(){if(!G)return;var mg=$('myGrid'),eg=$('enemyGrid');mg.innerHTML='';eg.innerHTML='';
+ for(var i=0;i<100;i++){mg.appendChild(cellEl('me',i));eg.appendChild(cellEl('foe',i));}
+ var tray=$('shipTray');tray.innerHTML='';
+ SHIPS.forEach(function(s,i){var b=document.createElement('button');b.className='btn small '+(i===selShip?'gold':'ghost');b.textContent=s.icon+' '+s.name+' ('+s.len+')'+(G.myShips[i].cells.length?' ✓':'');b.onclick=function(){selShip=i;sfx('tap');render();};tray.appendChild(b);});
+ $('placeBar').classList.toggle('hidden',G.phase!=='place');
+ $('startBtn').disabled=!allPlaced();
+ $('enemyTitle').textContent=G.mode==='friend'?('🎯 '+(G.foeName||'Friend')+' — tap to fire!'):'🍬 Candy fleet — tap to fire!';
+ $('score').textContent=(G.phase==='battle'||G.phase==='over')?('Your ships sunk: '+sunkCount(G.myShips)+'/5 · Enemy ships sunk: '+(G.foeSunk||0)+'/5'):'';
+ save();}
+$('myGrid').addEventListener('click',function(e){var t=e.target.closest('.cell');if(!t||!G||G.phase!=='place')return;var p=rc(+t.dataset.i);
+ var cells=canPlace(G.myShips,selShip,p[0],p[1],horiz);
+ if(!cells){preview=null;status("⚠️ Doesn't fit there — try Rotate or another spot.");sfx('miss');render();return;}
+ G.myShips[selShip].cells=cells;sfx('place');
+ var next=G.myShips.findIndex(function(s){return !s.cells.length;});if(next>=0)selShip=next;
+ status(allPlaced()?'✅ Fleet ready — tap Start battle!':'Place your '+SHIPS[selShip].name+' ('+SHIPS[selShip].len+')');render();});
+$('myGrid').addEventListener('mouseover',function(e){var t=e.target.closest('.cell');if(!t||!G||G.phase!=='place')return;var p=rc(+t.dataset.i);preview=canPlace(G.myShips,selShip,p[0],p[1],horiz);render();});
+$('rotateBtn').onclick=function(){horiz=!horiz;sfx('tap');status(horiz?'↔️ Horizontal':'↕️ Vertical');};
+$('randomBtn').onclick=function(){G.myShips=randomFleet();sfx('place');status('🎲 Fleet placed — Start battle, or tap a ship to move it.');render();};
+$('clearBtn').onclick=function(){G.myShips=emptyShips();selShip=0;render();};
+function applyShot(ships,shots,i){var s=shipAt(ships,i);if(s<0){shots[i]='miss';return{hit:false};}ships[s].hits++;var sunk=ships[s].hits>=SHIPS[s].len;shots[i]=sunk?'sunk':'hit';if(sunk)ships[s].cells.forEach(function(c){shots[c]='sunk';});return{hit:true,sunk:sunk,ship:SHIPS[s].name,win:sunkCount(ships)>=5};}
+$('enemyGrid').addEventListener('click',function(e){var t=e.target.closest('.cell');if(!t||!G)return;var i=+t.dataset.i;
+ if(G.phase!=='battle'){if(G.phase==='place')status('Place your fleet first, then Start battle ⚔️');return;}
+ if(G.turn!=='me'){status('⏳ Waiting for the other fleet…');return;}
+ if(G.myShots[i]){status('Already fired there!');return;}
+ if(G.mode==='ai'){var r=applyShot(G.aiShips,G.myShots,i);G.foeSunk=sunkCount(G.aiShips);
+  if(r.win){G.phase='over';status('🏆 YOU WIN! Candy fleet sunk! 🍿🎉');sfx('win');render();return;}
+  status(r.sunk?('🔥 Sunk their '+r.ship+'!'):r.hit?'💥 HIT!':'💦 Miss…');sfx(r.sunk?'sunk':r.hit?'hit':'miss');
+  G.turn='foe';render();setTimeout(aiTurn,750);
+ }else{G.turn='wait';status('🎯 Firing…');render();sendMsg({t:'shot',i:i,seq:++G.seq});}});
+function aiPick(){var m=G.aiMem;
+ while(m.targets.length){var i=m.targets.shift();if(!G.foeShots[i])return i;}
+ var opts=[];for(var i=0;i<100;i++){var p=rc(i);if(!G.foeShots[i]&&(p[0]+p[1])%2===0)opts.push(i);}
+ if(!opts.length)for(var j=0;j<100;j++)if(!G.foeShots[j])opts.push(j);
+ return opts[Math.floor(Math.random()*opts.length)];}
+function aiTurn(){if(!G||G.phase!=='battle')return;var i=aiPick(),r=applyShot(G.myShips,G.foeShots,i);
+ if(r.hit&&!r.sunk){var p=rc(i);[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=p[0]+d[0],cc=p[1]+d[1];if(rr>=0&&rr<10&&cc>=0&&cc<10&&!G.foeShots[idx(rr,cc)])G.aiMem.targets.push(idx(rr,cc));});}
+ if(r.sunk)G.aiMem.targets=[];
+ if(r.win){G.phase='over';status('💀 Candy fleet wins — your popcorn got popped. Rematch?');sfx('sunk');render();return;}
+ status(r.sunk?('🔥 They sunk your '+r.ship+'! Your turn.'):r.hit?'💥 They hit your fleet! Your turn.':'💦 They missed. Your turn — fire!');
+ sfx(r.sunk?'sunk':r.hit?'hit':'miss');G.turn='me';render();}
+$('startBtn').onclick=function(){if(!allPlaced())return;
+ if(G.mode==='ai'){G.aiShips=randomFleet();G.phase='battle';G.turn='me';status('⚔️ Battle! Tap the candy board to fire.');sfx('tap');render();}
+ else{G.ready=true;G.phase='wait';status(G.foeReady?'⚔️ Battle starting…':'✅ Fleet ready — waiting for friend to place theirs…');sendMsg({t:'ready'});maybeStartFriend();render();}};
+/* MQTT friend play — fleets never leave the phone, only shots/results */
+var mqttClients=[],libPromise=null,myId=Math.random().toString(36).slice(2,10),seen={};
+var CDNS=['https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js','https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js'];
+var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+function loadLib(){if(window.mqtt)return Promise.resolve(true);if(libPromise)return libPromise;
+ libPromise=new Promise(function(res){var k=0;(function go(){if(k>=CDNS.length)return res(false);var s=document.createElement('script');s.src=CDNS[k++];s.onload=function(){res(!!window.mqtt)};s.onerror=go;document.head.appendChild(s);})();});return libPromise;}
+function topic(){return 'popmash/battleship/'+G.room;}
+async function connectRoom(){if(!await loadLib()){status("⚠️ Couldn't load connection — check internet and retry.");return;}
+ disconnectRoom();
+ BROKERS.forEach(function(url){try{var c=mqtt.connect(url,{clientId:'pmbs-'+myId+'-'+Math.random().toString(36).slice(2,6),clean:true,connectTimeout:8000});
+  var e={c:c,on:false};mqttClients.push(e);
+  c.on('connect',function(){e.on=true;c.subscribe(topic());sendMsg({t:'hello',name:G.name||'Popcorn Captain'});});
+  c.on('message',function(tp,payload){try{onMsg(JSON.parse(payload.toString()));}catch(err){}});
+  c.on('close',function(){e.on=false;});c.on('error',function(){});
+ }catch(err){}});}
+function disconnectRoom(){mqttClients.forEach(function(e){try{e.c.end(true)}catch(err){}});mqttClients=[];}
+function sendMsg(m){if(!G||!G.room)return;m.from=myId;m.id=myId+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+ var s=JSON.stringify(m);mqttClients.forEach(function(e){if(e.on)try{e.c.publish(topic(),s)}catch(err){}});}
+function maybeStartFriend(){if(G.ready&&G.foeReady&&G.phase==='wait'){G.phase='battle';G.turn=G.role==='host'?'me':'foe';status(G.turn==='me'?'⚔️ Battle! You fire first.':'⚔️ Battle! Friend fires first — hold on…');sfx('tap');render();}}
+function onMsg(m){if(!G||m.from===myId||seen[m.id])return;seen[m.id]=1;
+ if(m.t==='hello'){G.foeName=m.name||'Friend';if(G.phase==='place')status('👋 '+G.foeName+' joined! Place your fleet.');sendMsg({t:'hello2',name:G.name||'Popcorn Captain'});if(G.ready)sendMsg({t:'ready'});render();}
+ else if(m.t==='hello2'){G.foeName=m.name||'Friend';render();}
+ else if(m.t==='ready'){G.foeReady=true;if(G.phase==='wait')maybeStartFriend();else if(G.phase==='place')status('✅ Friend is ready — place your fleet and Start!');render();}
+ else if(m.t==='shot'&&G.phase==='battle'){var s=shipAt(G.myShips,m.i),r=applyShot(G.myShips,G.foeShots,m.i);
+  sendMsg({t:'result',i:m.i,hit:r.hit,sunk:!!r.sunk,ship:r.ship||null,win:!!r.win,sunkCells:r.sunk?G.myShips[s].cells:null});
+  if(r.win){G.phase='over';status('💀 '+(G.foeName||'Friend')+' sunk your fleet. Rematch?');sfx('sunk');}
+  else{status(r.sunk?('🔥 They sunk your '+r.ship+'! Your turn.'):r.hit?'💥 They hit you! Your turn.':'💦 They missed. Your turn!');sfx(r.sunk?'sunk':r.hit?'hit':'miss');G.turn='me';}
+  render();}
+ else if(m.t==='result'){var i=m.i;
+  if(!m.hit)G.myShots[i]='miss';else if(m.sunk){(m.sunkCells||[i]).forEach(function(c){G.myShots[c]='sunk'});G.foeSunk=(G.foeSunk||0)+1;}else G.myShots[i]='hit';
+  if(m.win){G.phase='over';status('🏆 YOU WIN! Fleet sunk! 🍿🎉');sfx('win');}
+  else{status(m.sunk?('🔥 Sunk their '+m.ship+'! Waiting…'):m.hit?'💥 HIT! Waiting for their shot…':'💦 Miss. Waiting…');sfx(m.sunk?'sunk':m.hit?'hit':'miss');G.turn='foe';}
+  render();}
+ else if(m.t==='rematch'){status('🔁 Friend wants a rematch — tap New game!');}}
+$('btnAI').onclick=function(){newGame('ai');status('Place your popcorn fleet 🍿');};
+$('btnFriend').onclick=function(){$('friendBox').classList.toggle('hidden');};
+function startFriend(role,code){newGame('friend');G.role=role;G.room=code;G.name='Popcorn Captain';save();
+ var link=location.origin+location.pathname+'?room='+code;
+ status(role==='host'?'📨 Send your friend this link, then place your fleet: '+link:'👋 Joined room '+code+' — place your fleet!');
+ if(role==='host'&&navigator.share)navigator.share({title:'PopMash Battleship',text:'Play PopMash Battleship with me! 🍿🍬',url:link}).catch(function(){});
+ connectRoom();render();}
+$('btnCreate').onclick=function(){var code='',chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';for(var i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];startFriend('host',code);};
+$('btnJoin').onclick=function(){var code=$('joinCode').value.trim().toUpperCase();if(code.length<4){alert('Enter the room code');return;}startFriend('guest',code);};
+$('btnResume').onclick=function(){var s=loadSave();if(!s)return;G=s;showGame();status(G.phase==='battle'?'▶ Resumed — '+(G.turn==='me'?'your turn, fire!':'waiting…'):G.phase==='over'?'Game over — New game?':'▶ Resumed — place your fleet.');if(G.mode==='friend'&&G.room)connectRoom();render();};
+$('homeBtn').onclick=function(){save();showHome();};
+$('newBtn').onclick=function(){if(G&&G.mode==='friend'){var room=G.room,role=G.role;sendMsg({t:'rematch'});newGame('friend');G.room=room;G.role=role;G.name='Popcorn Captain';status('🔁 New fleet — place your ships!');connectRoom();render();}else{newGame('ai');status('Place your popcorn fleet 🍿');}};
+$('helpBtn').onclick=function(){$('help').classList.toggle('hidden');};
+function syncSound(){$('soundBtn').textContent=soundOn?'🔊 Sound: ON':'🔇 Sound: OFF';}
+$('soundBtn').onclick=function(){soundOn=!soundOn;localStorage.setItem('popmash_battleship_sound',soundOn?'on':'off');syncSound();sfx('tap');};
+syncSound();
+$('shareBtn').onclick=function(){var url='https://popmashbattleship.pages.dev/?src=share';
+ if(navigator.share)navigator.share({title:'PopMash Battleship',text:'PopMash Battleship — popcorn vs candy fleet! 🍿🍬',url:url}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){alert('🔗 Link copied!');});};
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
+$('installBtn').onclick=function(){if(deferredInstall){deferredInstall.prompt();deferredInstall=null;}
+ else alert(/iphone|ipad/i.test(navigator.userAgent)?'📲 Tap Share ⬆️ then Add to Home Screen':'📲 Use your browser menu → Install app / Add to Home Screen');};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+(function(){try{var q=new URLSearchParams(location.search);
+ var src=(q.get('src')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,32);
+ if(src){var path='/src/popmashbattleship/'+src,tries=0;(function send(){if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,title:'Source tag'});return;}if(++tries<40)setTimeout(send,250);})();}
+ var room=(q.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+ if(room){$('friendBox').classList.remove('hidden');$('joinCode').value=room;}
+ q.delete('src');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash);
+}catch(e){}})();
+showHome();
+</script>
+<script>window.goatcounter={path:'/popmashbattleship/'};</script>
+<script data-goatcounter="https://cribclash.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- PopMash background music: generative WebAudio, no files. Tap 🎵 to cycle tracks / Off. Starts only after a user tap; choice saved. -->
+<script>
+(function(){
+'use strict';
+var CFG={"key": "popmashbattleship_music_track_v1", "defaultIdx": 0, "tracks": [{"name": "Popcorn Pop", "icon": "🍿", "type": "pop", "interval": 300, "chords": [[261.63, 329.63, 392.0, 523.25], [349.23, 440.0, 523.25, 698.46], [392.0, 493.88, 587.33, 783.99], [440.0, 523.25, 659.25, 880.0]]}, {"name": "Cabin Guitar", "icon": "🎸", "type": "pluck", "interval": 400, "chords": [[196.0, 246.94, 293.66, 392.0], [261.63, 329.63, 392.0, 523.25], [164.81, 246.94, 329.63, 392.0], [146.83, 220.0, 293.66, 369.99]]}, {"name": "Calm Piano", "icon": "🎹", "type": "piano", "interval": 460, "chords": [[261.63, 329.63, 392.0, 493.88], [220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63], [196.0, 246.94, 293.66, 329.63]]}]};
+var tracks=CFG.tracks, key=CFG.key;
+var idx=CFG.defaultIdx;
+try{var saved=localStorage.getItem(key);
+  if(saved==='off')idx=-1;
+  else if(saved){for(var i=0;i<tracks.length;i++)if(tracks[i].name===saved)idx=i;}
+}catch(e){}
+var ctx=null,master=null,timer=null,step=0,started=false;
+function label(){return idx<0?'\u2715 \uD83D\uDD07 Music: OFF':'\u2713 '+tracks[idx].icon+' Music: '+tracks[idx].name;}
+function paint(){
+  document.querySelectorAll('[data-music-btn]').forEach(function(b){
+    var t=label(); if(b.textContent!==t)b.textContent=t;
+    b.setAttribute('aria-pressed',idx<0?'false':'true');
+    b.title='Background music: '+(idx<0?'Off':tracks[idx].name)+' — tap to cycle tracks / Off';
+    b.setAttribute('aria-label',b.title);
+    if(!b.dataset.musicBound){b.dataset.musicBound='1';b.addEventListener('click',function(){cycle();});}
+  });
+}
+function save(){try{localStorage.setItem(key,idx<0?'off':tracks[idx].name);}catch(e){}}
+function ensure(){
+  if(ctx)return true;
+  var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return false;
+  try{ctx=new AC();}catch(e){return false;}
+  master=ctx.createGain(); master.gain.value=0.4; master.connect(ctx.destination);
+  return true;
+}
+function note(freq,t,dur,vol,type){
+  if(!ctx||!master)return;
+  var o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain(),f=ctx.createBiquadFilter();
+  o.type=type||'sine'; o.frequency.value=freq;
+  o2.type='sine'; o2.frequency.value=freq*2; g2.gain.value=0.22;
+  f.type='lowpass'; f.frequency.value=Math.min(3200,freq*6+600);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(master);
+  o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05);
+}
+function brush(t,vol){
+  if(!ctx||!ctx.createBuffer)return;
+  var len=Math.floor(ctx.sampleRate*0.16),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=5200; f.Q.value=0.7;
+  var g=ctx.createGain(); g.gain.value=vol;
+  src.connect(f); f.connect(g); g.connect(master); src.start(t);
+}
+var MEL=[0,-1,2,-1,3,-1,2,1,0,-1,2,-1,1,-1,-1,-1];
+var ARP=[0,1,2,3,2,1,2,3,0,1,2,3,2,3,2,1];
+function tick(){
+  if(idx<0||!ctx||document.hidden)return;
+  // Duck under any spoken narration so voice stays clear.
+  try{var duck=(window.speechSynthesis&&speechSynthesis.speaking)?0.1:0.4;
+      master.gain.setTargetAtTime(duck,ctx.currentTime,0.25);}catch(e){}
+  var tr=tracks[idx],bar=Math.floor(step/16)%tr.chords.length,pos=step%16;
+  var chord=tr.chords[bar],t=ctx.currentTime+0.05;
+  if(tr.type==='piano'){
+    if(pos===0){note(chord[0]/2,t,3.6,0.15);chord.forEach(function(fr,i){note(fr,t+i*0.04,3.4,0.042);});}
+    var m=MEL[pos]; if(m>=0)note(chord[m]*2,t,1.6,0.065);
+    if(pos===8)note(chord[1],t,2.2,0.045);
+  }else if(tr.type==='pluck'){
+    if(pos===0||pos===8)note(chord[0]/2,t,2.4,0.14,'triangle');
+    if(pos===4||pos===12)note(chord[2]/2,t,1.8,0.075,'triangle');
+    note(chord[ARP[pos]],t,1.1,0.06,'triangle');
+    if(pos===14)note(chord[3]*2,t,1.4,0.032,'triangle');
+  }else if(tr.type==='jazz'){
+    if(pos%4===0)note(chord[[0,2,1,3][pos/4]]/2,t,1.5,0.13);
+    if(pos===0||pos===10)chord.slice(1).forEach(function(fr,i){note(fr,t+i*0.03,2.0,0.038);});
+    if(pos===0)note(chord[3]*2,t,2.4,0.032);
+    if(pos%4===2)brush(t,0.016);
+  }else if(tr.type==='ambient'){
+    if(pos===0)chord.forEach(function(fr,i){note(fr,t+i*0.12,7.5,0.045);});
+    if(pos===8)note(chord[0]/2,t,4.5,0.09);
+    if(pos===12)note(chord[3]*2,t,3.0,0.026);
+  }else{ /* pop */
+    if(pos%4===0)note(chord[0]/2*(pos===8?2:1),t,0.9,0.13,'triangle');
+    if(pos===4||pos===12)chord.forEach(function(fr){note(fr,t,0.7,0.035,'triangle');});
+    if(pos%2===0)note(chord[ARP[pos]]*2,t,0.55,0.038,'triangle');
+  }
+  step++;
+}
+function start(){
+  if(idx<0||started)return;
+  if(!ensure())return;
+  if(ctx.resume)ctx.resume();
+  started=true; tick();
+  clearInterval(timer); timer=setInterval(tick,tracks[idx].interval);
+}
+function stop(){started=false;clearInterval(timer);timer=null;}
+function cycle(){
+  idx=(idx+2)%(tracks.length+1)-1; /* track1..trackN -> off -> track1 */
+  save(); stop(); step=0; paint();
+  if(idx>=0)start();
+}
+document.addEventListener('pointerdown',function(){if(idx>=0)start();});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){clearInterval(timer);timer=null;}
+  else if(idx>=0&&started&&!timer){tick();timer=setInterval(tick,tracks[idx].interval);}
+});
+if(window.MutationObserver){
+  new MutationObserver(function(){paint();}).observe(document.documentElement,{childList:true,subtree:true});
+}
+window.PopMashMusic={cycle:cycle,label:label,isOn:function(){return idx>=0;}};
+paint();
+})();
+</script>
+
+</body>
+</html>
