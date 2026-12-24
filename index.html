@@ -23,11 +23,8 @@ header{text-align:center}h1{font-size:clamp(30px,8vw,48px);letter-spacing:1px;ba
 .center{text-align:center}.muted{color:var(--muted);font-weight:600}
 #status{font-size:19px;font-weight:800;text-align:center;min-height:28px;margin:8px 0;word-break:break-word}
 .boards{display:flex;flex-direction:column;align-items:center;gap:14px}
-.boardbox{width:min(94vw,420px)}
-#game.size-fit .boardbox{width:min(94vw,36dvh,420px)}
-#game.size-small .boardbox{width:min(94vw,270px)}
-#game.size-medium .boardbox{width:min(94vw,380px)}
-#game.size-large .boardbox{width:min(97vw,640px)}
+.boardbox{width:min(94vw,var(--board-dvh,36dvh),640px)}
+input[type=range]{width:min(52vw,240px);accent-color:var(--gold);padding:0}
 .btn.big{font-size:19px;padding:16px 24px}
 #placeStep{font-size:19px;font-weight:900;color:var(--gold);margin:4px 0}
 .steps{font-weight:700;color:var(--muted);margin:6px 0 10px;line-height:1.5}
@@ -86,7 +83,7 @@ footer a{color:var(--cyan)}
 <p>4️⃣ All ships placed? Tap the big ⚔️ <b>Start battle</b>.</p>
 <p>▦ <b>Board size</b> (home screen): ⚡ 8×8 Quick (4 ships), ⭐ 10×10 Classic (5 ships), 🌊 12×12 Big (6 ships, incl. a 6-long flagship). Friend games use the room host's board size automatically.</p>
 <p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 hit, 💦 miss, 🔥 sunk! First to sink the whole fleet wins.</p>
-<p>📐 Display size menu (Fit both / Small / Medium / Large) is above your board — that's how big it looks on screen; ▦ grid size (8/10/12) is picked on the home screen. Friend games: your fleet stays hidden on your phone — only shots are sent.</p>
+<p>📐 Screen size menu + slider above your board fits both boards to your screen width/height (saved) — that's how big it looks on screen; ▦ grid size (8/10/12) is picked on the home screen. Friend games: your fleet stays hidden on your phone — only shots are sent.</p>
 </div>
 </section>
 <section id="game" class="hidden">
@@ -102,9 +99,10 @@ footer a{color:var(--cyan)}
 </div>
 <div class="row"><button class="btn big gold" id="startBtn" disabled>⚔️ Start battle</button></div>
 </div>
-<div class="row" style="margin:6px 0"><label class="muted" for="sizeSel">📐 Display size&nbsp;</label><span class="muted" id="gridBadge"></span>&nbsp;<select id="sizeSel">
+<div class="row" style="margin:6px 0"><label class="muted" for="sizeSel">📐 Screen size&nbsp;</label><span class="muted" id="gridBadge"></span>&nbsp;<select id="sizeSel">
 <option value="fit">Fit both on screen</option><option value="small">Small</option>
-<option value="medium">Medium</option><option value="large">Large</option></select></div>
+<option value="medium">Medium</option><option value="large">Large</option><option value="custom">Custom slider</option></select></div>
+<div class="row" style="margin:2px 0 8px"><span class="muted">➖</span><input type="range" id="sizeRange" min="24" max="60" step="2" aria-label="Board screen size"><span class="muted">➕ <b id="sizePct"></b></span></div>
 <div class="boards">
 <div class="boardbox"><h3>🍿 Your popcorn fleet</h3><div class="grid" id="myGrid"></div></div>
 <div class="boardbox"><h3 id="enemyTitle">🍬 Candy fleet — tap to fire!</h3><div class="grid" id="enemyGrid"></div></div>
@@ -120,14 +118,14 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.0.4%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.0.5%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.4</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.5</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.0.4';
+var APP_VERSION='v1.0.5';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Battleship',icon:'🚢',len:4},{name:'Cruiser',icon:'⛴️',len:3},{name:'Submarine',icon:'🐠',len:3},{name:'Destroyer',icon:'🛥️',len:2}]},
@@ -140,8 +138,13 @@ function N(){return G?+G.grid:+gridPref;}
 function SHIPS(){return VARIANTS[String(N())].ships;}
 var SAVE='popmash_battleship_save_v1';
 var G=null,selShip=0,horiz=true,preview=null,previewOk=false,dragging=false,trayDrag=false;
+var SIZE_PRESETS={fit:36,small:28,medium:44,large:60};
 var boardSize=localStorage.getItem('popmash_battleship_size')||'fit';
-function applySize(){var g=$('game');g.className=g.className.replace(/size-\w+/g,'').trim();g.classList.add('size-'+boardSize);$('sizeSel').value=boardSize;}
+var boardDvh=parseInt(localStorage.getItem('popmash_battleship_dvh')||'',10);
+if(!(boardDvh>=24&&boardDvh<=60))boardDvh=SIZE_PRESETS[boardSize]||36;
+function applySize(){$('game').style.setProperty('--board-dvh',boardDvh+'dvh');
+ $('sizeSel').value=SIZE_PRESETS[boardSize]===boardDvh?boardSize:'custom';
+ $('sizeRange').value=boardDvh;$('sizePct').textContent=Math.round(boardDvh/36*100)+'%';}
 var soundOn=localStorage.getItem('popmash_battleship_sound')!=='off';
 function idx(r,c){return r*N()+c} function rc(i){return[Math.floor(i/N()),i%N()]}
 function emptyShips(){return SHIPS().map(function(){return{cells:[],hits:0}})}
@@ -311,7 +314,10 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  if(room){$('friendBox').classList.remove('hidden');$('joinCode').value=room;}
  q.delete('src');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash);
 }catch(e){}})();
-$('sizeSel').onchange=function(){boardSize=this.value;localStorage.setItem('popmash_battleship_size',boardSize);applySize();sfx('tap');};
+$('sizeSel').onchange=function(){if(this.value==='custom')return;boardSize=this.value;boardDvh=SIZE_PRESETS[boardSize];
+ localStorage.setItem('popmash_battleship_size',boardSize);localStorage.setItem('popmash_battleship_dvh',boardDvh);applySize();sfx('tap');};
+$('sizeRange').addEventListener('input',function(){boardDvh=+this.value;boardSize='custom';
+ localStorage.setItem('popmash_battleship_size',boardSize);localStorage.setItem('popmash_battleship_dvh',boardDvh);applySize();});
 function syncGridSel(){$('gridSel').value=gridPref;
  var v=VARIANTS[gridPref];
  $('gridInfo').textContent=v.label+': '+v.ships.map(function(s){return s.icon+' '+s.len}).join(' · ')+' — saved for next time.';
