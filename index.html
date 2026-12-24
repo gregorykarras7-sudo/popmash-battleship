@@ -193,7 +193,7 @@ footer a{color:var(--cyan)}
 <p>2️⃣ Tap a tile on <b>your board (top)</b> — or just drag the boat — to preview it there. Green ✅ = it fits, red ✖ = it doesn't. Boats always show at full length, even overlapping another ship or hanging off the edge.</p>
 <p>3️⃣ Pick <b>↔️ Sideways / ↕️ Up-down</b> at the top, tap the boat to rotate, or use the ◀▲▼▶ arrows under your board for fine moves. Happy? Tap <b>✅ Accept placement</b> — it disappears once you approve and the next ship is picked for you. ↩️ Undo takes back the last placement.</p>
 <p>4️⃣ Faster: <b>tap and hold</b> a ship, drag it where you want (the boat centres under your finger), and release to place it. 🎲 <b>Random</b> places the whole fleet; 🧹 <b>Clear</b> starts placement over.</p>
-<p>5️⃣ All ships placed? Tap the big ⚔️ <b>Start battle</b>.</p>
+<p>5️⃣ Accept each ship and the next one starts automatically. After the last ship, <b>✅ Accept placement</b> is replaced by the big ⚔️ <b>Start Game</b> button in the same spot under your board — tap it!</p>
 <p>▦ <b>Board size</b> (home screen): ⚡ 8×8 Quick (4 ships), ⭐ 10×10 Classic (5 ships), 🌊 12×12 Big (6 ships, incl. a 6-long flagship). Friend games use the room host's board size automatically.</p>
 <p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 hit, 💦 big splash + ripple on every miss, 🔥 sunk! Your fleet is a futuristic popcorn armada; theirs is candy-tech. First to sink the whole fleet wins.</p>
 <p>📐 Screen size menu + slider above your board fits both boards to your screen width/height (saved) — that's how big it looks on screen; ▦ grid size (8/10/12) is picked on the home screen. Friend games: your fleet stays hidden on your phone — only shots are sent.</p>
@@ -208,7 +208,7 @@ footer a{color:var(--cyan)}
 <div class="seg" role="group" aria-label="Ship direction"><button type="button" id="orientH">↔️ Sideways</button><button type="button" id="orientV">↕️ Up-down</button></div>
 <div class="slidedrop" id="stepsDrop">
 <button type="button" id="stepsToggle" aria-expanded="false" aria-controls="stepsPanel"><span>ℹ️ Placement steps</span><span class="chev" aria-hidden="true">▾</span></button>
-<div class="slidepanel" id="stepsPanel"><div class="slidepanel-inner"><p class="steps">1️⃣ Tap a tile to preview &nbsp;→&nbsp; 2️⃣ Tap the ship again to rotate ↔️/↕️ &nbsp;→&nbsp; 3️⃣ ✅ Accept placement under your board (disappears once approved)<br><span class="muted">Or tap-hold, drag (boat centres under your finger), and release to place.</span></p></div></div>
+<div class="slidepanel" id="stepsPanel"><div class="slidepanel-inner"><p class="steps">1️⃣ Tap a tile to preview &nbsp;→&nbsp; 2️⃣ Tap the ship again to rotate ↔️/↕️ &nbsp;→&nbsp; 3️⃣ ✅ Accept placement under your board — next ship starts automatically; after the last ship it becomes ⚔️ Start Game<br><span class="muted">Or tap-hold, drag (boat centres under your finger), and release to place.</span></p></div></div>
 </div>
 <div class="fleetdrop open" id="fleetDrop">
 <button type="button" id="fleetToggle" aria-expanded="true" aria-controls="fleetPanel"><span id="fleetToggleLabel">🚀 Your ships</span><span id="fleetChevron" aria-hidden="true">▾</span></button>
@@ -220,7 +220,6 @@ footer a{color:var(--cyan)}
 <button class="btn big ghost" id="clearBtn">🧹 Clear</button>
 <button class="btn big ghost" id="undoBtn">↩️ Undo</button>
 </div>
-<div class="row"><button class="btn big gold" id="startBtn" disabled>⚔️ Start battle</button></div>
 </div>
 <div class="slidedrop" id="sizeDrop">
 <button type="button" id="sizeToggle" aria-expanded="false" aria-controls="sizePanel"><span id="sizeToggleLabel">📐 Screen size</span><span class="chev" aria-hidden="true">▾</span></button>
@@ -232,7 +231,7 @@ footer a{color:var(--cyan)}
 </div></div></div>
 <div class="boards">
 <div class="boardbox"><h3>🍿 Your popcorn fleet</h3><div class="grid" id="myGrid"></div><div class="hidden" id="acceptRow" style="margin-top:8px"><div class="row"><button class="btn big ghost" id="rotateBtn2">🔄 Rotate</button><button class="btn big gold" id="acceptBtn" disabled>✅ Accept placement</button></div>
-<div class="nudge"><button class="btn small ghost" data-nudge="0,-1" aria-label="Move left">◀</button><button class="btn small ghost" data-nudge="-1,0" aria-label="Move up">▲</button><button class="btn small ghost" data-nudge="1,0" aria-label="Move down">▼</button><button class="btn small ghost" data-nudge="0,1" aria-label="Move right">▶</button></div></div></div>
+<div class="nudge"><button class="btn small ghost" data-nudge="0,-1" aria-label="Move left">◀</button><button class="btn small ghost" data-nudge="-1,0" aria-label="Move up">▲</button><button class="btn small ghost" data-nudge="1,0" aria-label="Move down">▼</button><button class="btn small ghost" data-nudge="0,1" aria-label="Move right">▶</button></div></div><div class="hidden" id="startRow" style="margin-top:8px"><div class="row"><button class="btn big gold" id="startBtn" disabled>⚔️ Start Game</button></div></div></div>
 <div class="boardbox"><h3 id="enemyTitle">🍬 Candy fleet — tap to fire!</h3><div class="grid" id="enemyGrid"></div></div>
 </div>
 <div class="card center"><div class="row">
@@ -246,14 +245,14 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.1.5%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.1.6%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.5</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.6</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.5';
+var APP_VERSION='v1.1.6';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
@@ -280,7 +279,7 @@ var fleetOpen=localStorage.getItem('popmash_battleship_fleet_open')!=='closed';
 function applyFleetOpen(){$('fleetDrop').classList.toggle('open',fleetOpen);$('fleetToggle').setAttribute('aria-expanded',fleetOpen?'true':'false');}
 function idx(r,c){return r*N()+c} function rc(i){return[Math.floor(i/N()),i%N()]}
 function emptyShips(){return SHIPS().map(function(){return{cells:[],hits:0}})}
-function newGame(mode,grid){G={grid:String(grid||gridPref),mode:mode,phase:'place',myShips:emptyShips(),myShots:{},foeShots:{},turn:'me',aiShips:null,aiMem:{targets:[]},room:null,role:null,foeName:'Candy fleet',ready:false,foeReady:false,seq:0,foeSunk:0};selShip=0;horiz=true;preview=null;previewOk=false;previewAnchor=null;lastFx=null;placeHistory=[];save();showGame();render();}
+function newGame(mode,grid){G={grid:String(grid||gridPref),mode:mode,phase:'place',myShips:emptyShips(),myShots:{},foeShots:{},turn:'me',aiShips:null,aiMem:{targets:[]},room:null,role:null,foeName:'Candy fleet',ready:false,foeReady:false,seq:0,foeSunk:0};selShip=0;horiz=true;preview=null;previewOk=false;previewAnchor=null;lastFx=null;placeHistory=[];save();showGame();render();autoStartNextShip();}
 function save(){try{if(G)localStorage.setItem(SAVE,JSON.stringify(G));}catch(e){}}
 function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.myShips){if(!VARIANTS[String(s.grid)])s.grid='10';if(s.myShips.length!==VARIANTS[String(s.grid)].ships.length)return null;return s;}}catch(e){}return null;}
 function showGame(){$('home').classList.add('hidden');$('game').classList.remove('hidden');document.body.classList.add('ingame');}
@@ -353,9 +352,10 @@ function updatePlacementUI(){if(!G)return;
  var cur=SHIPS()[selShip];
  if(preview&&previewOk)$('placeStep').textContent='👀 Preview: '+cur.icon+' '+cur.name+' '+(horiz?'↔️ sideways':'↕️ up-down')+' — tap it to rotate, then ✅ Accept';
  else if(preview)$('placeStep').textContent='⚠️ '+cur.icon+' '+cur.name+" doesn't fit there — tap it to rotate or tap another tile";
- else if(allPlaced())$('placeStep').textContent='✅ All '+SHIPS().length+' ships placed — tap Start battle!';
+ else if(allPlaced())$('placeStep').textContent='✅ All '+SHIPS().length+' ships placed — tap ⚔️ Start Game under your board!';
  else $('placeStep').textContent='Ship '+(placed+1)+' of '+SHIPS().length+': tap a tile for your '+cur.icon+' '+cur.name+' ('+cur.len+' long, '+(horiz?'↔️ sideways':'↕️ up-down')+')';
  $('acceptRow').classList.toggle('hidden',!(G.phase==='place'&&preview));
+ $('startRow').classList.toggle('hidden',!(G.phase==='place'&&allPlaced()&&!preview));
  $('acceptBtn').disabled=!(preview&&previewOk);
  $('acceptBtn').textContent=preview?('✅ Accept placement — '+cur.icon+' '+cur.name):'✅ Accept placement';
  $('rotateBtn').textContent=horiz?'🔄 Rotate ↕️':'🔄 Rotate ↔️';
@@ -363,7 +363,7 @@ function updatePlacementUI(){if(!G)return;
  $('placeProgress').style.width=Math.round(placed/SHIPS().length*100)+'%';
  $('placeCount').textContent=placed+' of '+SHIPS().length+' ships placed'+(allPlaced()?' — ready!':'');
  $('undoBtn').disabled=!placeHistory.length;
- $('startBtn').textContent=allPlaced()?'⚔️ Start battle!':('⚔️ Place '+(SHIPS().length-placed)+' more ship'+(SHIPS().length-placed===1?'':'s'));
+ $('startBtn').textContent='⚔️ Start Game!';
  $('startBtn').disabled=!allPlaced()||!!preview;}
 function myCellText(i){var shot=G.foeShots[i];
  if(shot==='hit')return'💥';if(shot==='miss')return'💦';
@@ -404,17 +404,24 @@ function rotatePreview(){if(!G||G.phase!=='place')return;var centre=previewCente
  status(preview?(previewOk?('🔄 Now '+(horiz?'↔️ sideways':'↕️ up-down')+' — ✅ Accept placement when ready')
   :('🔄 Now '+(horiz?'↔️ sideways':'↕️ up-down')+" — still doesn't fit, tap another tile"))
   :(horiz?'↔️ Ship sideways — tap a tile':'↕️ Ship up-down — tap a tile'));}
+function autoStartNextShip(){if(!G||G.phase!=='place')return;
+ var next=G.myShips.findIndex(function(sh){return !sh.cells.length;});
+ if(next<0){preview=null;previewOk=false;previewAnchor=null;paintPreview();updatePlacementUI();return;}
+ selShip=next;
+ for(var i=0;i<N()*N();i++){var p=rc(i);if(canPlace(G.myShips,selShip,p[0],p[1],horiz)){setPreview(i);return;}}
+ horiz=!horiz;
+ for(var j=0;j<N()*N();j++){var q=rc(j);if(canPlace(G.myShips,selShip,q[0],q[1],horiz)){setPreview(j);return;}}
+ preview=null;previewOk=false;previewAnchor=null;paintPreview();updatePlacementUI();}
 function commitPreview(){if(!preview||!previewOk||previewAnchor===null){
   status("⚠️ That spot doesn't fit — tap the ship to rotate or tap another tile.");sfx('miss');return false;}
  var p=rc(previewAnchor),cells=canPlace(G.myShips,selShip,p[0],p[1],horiz);
  if(!cells){status("⚠️ That spot doesn't fit — tap the ship to rotate or tap another tile.");sfx('miss');return false;}
  placeHistory.push(JSON.stringify(G.myShips));var doneShip=selShip;G.myShips[selShip].cells=cells;
  preview=null;previewOk=false;previewAnchor=null;sfx('place');
- var next=G.myShips.findIndex(function(sh){return !sh.cells.length;});
- if(next>=0)selShip=next;
- status(allPlaced()?'✅ Fleet ready — tap Start battle!'
-  :'👍 '+SHIPS()[doneShip].name+' placed! Next: tap a tile for '+SHIPS()[selShip].name+' ('+SHIPS()[selShip].len+')');
- render();return true;}
+ render();autoStartNextShip();
+ status(allPlaced()?'✅ Fleet ready — tap ⚔️ Start Game!'
+  :'👍 '+SHIPS()[doneShip].name+' placed! Next ship started: '+SHIPS()[selShip].icon+' '+SHIPS()[selShip].name+' — tap a tile or drag to move it, then ✅ Accept');
+ return true;}
 function cellFromEvent(e){var el=document.elementFromPoint(e.clientX,e.clientY);
  var t=el&&el.closest?el.closest('.cell'):null;
  return (t&&$('myGrid').contains(t))?+t.dataset.i:null;}
@@ -469,13 +476,13 @@ document.querySelectorAll('[data-nudge]').forEach(function(b){b.onclick=function
  setPreview(idx(r,c));sfx('tap');};});
 $('undoBtn').onclick=function(){if(!placeHistory.length)return;G.myShips=JSON.parse(placeHistory.pop());
  preview=null;previewOk=false;previewAnchor=null;var nx=G.myShips.findIndex(function(sh){return !sh.cells.length;});
- if(nx>=0)selShip=nx;sfx('tap');status('↩️ Undone — tap a tile to place '+SHIPS()[selShip].name);render();};
+ if(nx>=0)selShip=nx;sfx('tap');render();autoStartNextShip();status(allPlaced()?'↩️ Undone — tap ⚔️ Start Game!':'↩️ Undone — next ship started: '+SHIPS()[selShip].name+', tap a tile to move it then ✅ Accept');};
 $('rotateBtn').onclick=function(){rotatePreview();};
-$('randomBtn').onclick=function(){placeHistory.push(JSON.stringify(G.myShips));G.myShips=randomFleet();preview=null;previewOk=false;previewAnchor=null;sfx('place');status('🎲 Fleet placed — Start battle, or tap a ship to move it.');render();};
-$('clearBtn').onclick=function(){placeHistory.push(JSON.stringify(G.myShips));G.myShips=emptyShips();selShip=0;horiz=true;preview=null;previewOk=false;previewAnchor=null;status('🧹 Cleared — tap a tile to preview your first ship.');render();};
+$('randomBtn').onclick=function(){placeHistory.push(JSON.stringify(G.myShips));G.myShips=randomFleet();preview=null;previewOk=false;previewAnchor=null;sfx('place');status('🎲 Fleet placed — tap ⚔️ Start Game under your board, or tap a ship to move it.');render();};
+$('clearBtn').onclick=function(){placeHistory.push(JSON.stringify(G.myShips));G.myShips=emptyShips();selShip=0;horiz=true;preview=null;previewOk=false;previewAnchor=null;status('🧹 Cleared — first ship started, tap a tile to move it then ✅ Accept.');render();autoStartNextShip();};
 function applyShot(ships,shots,i){var s=shipAt(ships,i);if(s<0){shots[i]='miss';return{hit:false};}ships[s].hits++;var sunk=ships[s].hits>=SHIPS()[s].len;shots[i]=sunk?'sunk':'hit';if(sunk)ships[s].cells.forEach(function(c){shots[c]='sunk';});return{hit:true,sunk:sunk,ship:SHIPS()[s].name,win:sunkCount(ships)>=SHIPS().length};}
 $('enemyGrid').addEventListener('click',function(e){var t=e.target.closest('.cell');if(!t||!G)return;var i=+t.dataset.i;
- if(G.phase!=='battle'){if(G.phase==='place')status('Place your fleet first, then Start battle ⚔️');return;}
+ if(G.phase!=='battle'){if(G.phase==='place')status('Place your fleet first, then Start Game ⚔️');return;}
  if(G.turn!=='me'){status('⏳ Waiting for the other fleet…');return;}
  if(G.myShots[i]){status('Already fired there!');return;}
  if(G.mode==='ai'){var r=applyShot(G.aiShips,G.myShots,i);G.foeSunk=sunkCount(G.aiShips);
@@ -552,7 +559,7 @@ function startFriend(role,code){newGame('friend');G.role=role;G.room=code;G.name
  connectRoom();render();}
 $('btnCreate').onclick=function(){var code='',chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';for(var i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];startFriend('host',code);};
 $('btnJoin').onclick=function(){var code=$('joinCode').value.trim().toUpperCase();if(code.length<4){alert('Enter the room code');return;}startFriend('guest',code);};
-$('btnResume').onclick=function(){var s=loadSave();if(!s)return;G=s;showGame();status(G.phase==='battle'?'▶ Resumed — '+(G.turn==='me'?'your turn, fire!':'waiting…'):G.phase==='over'?'Game over — New game?':'▶ Resumed — place your fleet.');if(G.mode==='friend'&&G.room)connectRoom();render();};
+$('btnResume').onclick=function(){var s=loadSave();if(!s)return;G=s;showGame();status(G.phase==='battle'?'▶ Resumed — '+(G.turn==='me'?'your turn, fire!':'waiting…'):G.phase==='over'?'Game over — New game?':'▶ Resumed — place your fleet.');if(G.mode==='friend'&&G.room)connectRoom();render();if(G.phase==='place'&&!allPlaced())autoStartNextShip();};
 $('homeBtn').onclick=function(){save();showHome();};
 $('newBtn').onclick=function(){if(G&&G.mode==='friend'){var room=G.room,role=G.role;var keepGrid=G.grid;sendMsg({t:'rematch',grid:String(keepGrid)});newGame('friend',keepGrid);G.room=room;G.role=role;G.name='Popcorn Captain';status('🔁 New fleet — place your ships!');connectRoom();render();}else{newGame('ai',G?G.grid:gridPref);status('Place your popcorn fleet 🍿');}};
 $('helpBtn').onclick=function(){$('help').classList.toggle('hidden');};
