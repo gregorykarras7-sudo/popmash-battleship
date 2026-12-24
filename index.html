@@ -48,7 +48,7 @@ select{font:inherit;font-weight:800;padding:10px 14px;border-radius:999px;border
 @keyframes tileBurst{0%{opacity:0;transform:scale(.35) rotate(-18deg)}30%{opacity:1;transform:scale(1.25) rotate(6deg)}100%{opacity:0;transform:scale(1.65) rotate(14deg)}}
 @keyframes tileSplash{0%{transform:scale(1)}30%{transform:scale(1.32) translateY(-3px);background:radial-gradient(circle,#bff3ff,#0090ff 70%);box-shadow:0 0 0 4px rgba(0,220,255,.95),0 0 26px 8px rgba(0,160,255,.85)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes tileSplashFx{0%{opacity:0;transform:scale(.4) translateY(30%)}30%{opacity:1;transform:scale(1.35) translateY(-18%)}60%{opacity:1;transform:scale(1.1) translateY(-6%)}100%{opacity:0;transform:scale(1.45) translateY(-42%)}}
-@media (prefers-reduced-motion:reduce){.cell.preview,.cell.fx-hit,.cell.fx-sunk,.cell.fx-miss,.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after,.cell.fx-miss::before,.hull{animation:none}.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after,.cell.fx-miss::before{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cell.preview,.cell.fx-hit,.cell.fx-sunk,.cell.fx-miss,.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after,.cell.fx-miss::before,.hull,.hull .engine,.hull .beacon,.hull.ctr .deck::after{animation:none}.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after,.cell.fx-miss::before{opacity:0}}
 #myGrid.placing{touch-action:none}
 .ships .btn.sel{outline:3px solid #fff;transform:scale(1.06)}
 .boardbox h3{text-align:center;margin-bottom:8px}
@@ -67,14 +67,18 @@ select{font:inherit;font-weight:800;padding:10px 14px;border-radius:999px;border
 .grid{perspective:520px}
 .cell.ship{background:linear-gradient(160deg,rgba(0,90,150,.75),rgba(0,35,90,.85))}
 .hull{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:.92em;z-index:1;
- background:linear-gradient(180deg,#f4fbff 0%,#9fdcff 18%,#2fb9ff 42%,#1266c9 68%,#083a7d 100%);
+ background:
+  repeating-linear-gradient(90deg,transparent 0 30%,rgba(0,20,60,.35) 30% 33%,transparent 33% 63%,rgba(0,20,60,.35) 63% 66%,transparent 66%),
+  linear-gradient(180deg,#f4fbff 0%,#9fdcff 18%,#2fb9ff 42%,#1266c9 68%,#083a7d 100%);
  box-shadow:inset 0 3px 4px rgba(255,255,255,.95),inset 0 -6px 8px rgba(0,10,50,.75),inset 3px 0 5px rgba(255,255,255,.35),0 4px 7px rgba(0,0,0,.55),0 0 10px rgba(0,220,255,.45);
  transform:translateZ(6px);animation:hullBob 2.6s ease-in-out infinite}
-.hull::before{content:'';position:absolute;left:8%;right:8%;top:46%;height:14%;border-radius:999px;background:linear-gradient(90deg,transparent,#00ffe0,#fff,#ff2d96,transparent);box-shadow:0 0 8px #00ffe0}
+.hull::before{content:'';position:absolute;left:8%;right:8%;top:46%;height:14%;border-radius:999px;background:repeating-linear-gradient(90deg,#00ffe0 0 18%,#fff 18% 24%,#ff2d96 24% 42%,transparent 42% 50%);box-shadow:0 0 8px #00ffe0}
 .hull::after{content:'';position:absolute;width:22%;height:22%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#ff9d00);box-shadow:0 0 7px rgba(255,210,60,.95),inset 0 -2px 3px rgba(120,50,0,.6)}
 .hull.h{inset:13% -3%}
-.hull.v{inset:-3% 13%;background:linear-gradient(90deg,#f4fbff 0%,#9fdcff 18%,#2fb9ff 42%,#1266c9 68%,#083a7d 100%)}
-.hull.v::before{left:46%;right:auto;top:8%;bottom:8%;width:14%;height:auto;background:linear-gradient(180deg,transparent,#00ffe0,#fff,#ff2d96,transparent)}
+.hull.v{inset:-3% 13%;background:
+  repeating-linear-gradient(0deg,transparent 0 30%,rgba(0,20,60,.35) 30% 33%,transparent 33% 63%,rgba(0,20,60,.35) 63% 66%,transparent 66%),
+  linear-gradient(90deg,#f4fbff 0%,#9fdcff 18%,#2fb9ff 42%,#1266c9 68%,#083a7d 100%)}
+.hull.v::before{left:46%;right:auto;top:8%;bottom:8%;width:14%;height:auto;background:repeating-linear-gradient(180deg,#00ffe0 0 18%,#fff 18% 24%,#ff2d96 24% 42%,transparent 42% 50%)}
 .hull.bow-h{clip-path:polygon(0 8%,62% 8%,100% 50%,62% 92%,0 92%)}
 .hull.stern-h{clip-path:polygon(0 50%,26% 4%,100% 4%,100% 96%,26% 96%);border-radius:6px 2px 2px 6px}
 .hull.bow-v{clip-path:polygon(8% 0,92% 0,92% 62%,50% 100%,8% 62%)}
@@ -85,6 +89,33 @@ select{font:inherit;font-weight:800;padding:10px 14px;border-radius:999px;border
 .cell.preview .hull{opacity:.92}
 .cell.preview.bad .hull{background:linear-gradient(180deg,#ffe2dc,#ff8a7a 35%,#d92d20 70%,#6d0d05)}
 @keyframes hullBob{0%,100%{transform:translateZ(6px) translateY(0)}50%{transform:translateZ(9px) translateY(-1px)}}
+.hull .deck{position:absolute;pointer-events:none;border-radius:999px;z-index:2;
+ background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(140,230,255,.75) 35%,rgba(0,90,180,.85) 75%,rgba(0,30,90,.9));
+ border:1px solid rgba(190,245,255,.9);box-shadow:inset 0 2px 3px #fff,inset 0 -3px 5px rgba(0,10,50,.7),0 2px 5px rgba(0,0,0,.5),0 0 7px rgba(0,220,255,.55)}
+.hull.h .deck{inset:24% 7%}
+.hull.v .deck{inset:7% 24%;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(140,230,255,.75) 35%,rgba(0,90,180,.85) 75%,rgba(0,30,90,.9))}
+.hull .lights{position:absolute;pointer-events:none;z-index:3;opacity:.95}
+.hull.h .lights{inset:16% 10% auto;height:16%;background:radial-gradient(circle,#fff 0 28%,#ffe9a8 32% 55%,transparent 62%) 0 0/25% 100% repeat-x;filter:drop-shadow(0 0 3px #ffd23c)}
+.hull.v .lights{inset:10% auto 10% 16%;width:16%;background:radial-gradient(circle,#fff 0 28%,#ffe9a8 32% 55%,transparent 62%) 0 0/100% 25% repeat-y;filter:drop-shadow(0 0 3px #ffd23c)}
+.hull.ctr .deck{box-shadow:inset 0 2px 3px #fff,inset 0 -3px 5px rgba(0,10,50,.7),0 3px 7px rgba(0,0,0,.55),0 0 11px rgba(0,255,224,.85)}
+.hull.ctr .deck::before{content:'';position:absolute;left:50%;top:-46%;width:2px;height:52%;background:linear-gradient(180deg,transparent,#dff6ff);transform:translateX(-50%);box-shadow:0 0 4px #00dcff}
+.hull.v.ctr .deck::before{left:-46%;top:50%;width:52%;height:2px;background:linear-gradient(90deg,transparent,#dff6ff);transform:translateY(-50%)}
+.hull.ctr .deck::after{content:'';position:absolute;left:50%;top:-58%;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff,#00ffe0 55%,transparent 72%);transform:translateX(-50%);animation:beaconPulse 1.6s ease-in-out infinite}
+.hull.v.ctr .deck::after{left:-58%;top:50%;transform:translateY(-50%)}
+.hull .engine{position:absolute;pointer-events:none;z-index:3;border-radius:50%;
+ background:radial-gradient(circle,#fff 0 18%,#ffe9a8 30%,#ff9d00 52%,rgba(255,45,150,.75) 68%,transparent 78%);
+ filter:drop-shadow(0 0 6px #ff9d00);animation:engineFlicker .7s ease-in-out infinite alternate}
+.hull.stern-h .engine{left:-14%;top:26%;width:34%;height:48%}
+.hull.stern-v .engine{top:-14%;left:26%;height:34%;width:48%}
+.hull .beacon{position:absolute;pointer-events:none;z-index:3;width:20%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,#fff 0 25%,#ff2d96 48%,transparent 72%);filter:drop-shadow(0 0 6px #ff2d96);animation:beaconPulse 1.3s ease-in-out infinite}
+.hull.bow-h .beacon{right:4%;top:40%}
+.hull.bow-v .beacon{bottom:4%;left:40%}
+@keyframes beaconPulse{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes engineFlicker{from{opacity:.75}to{opacity:1}}
+.hull.candy .deck{background:linear-gradient(180deg,#fff,#ffc7e6 35%,#ff2d96 75%,#7a0047);border-color:#ffe0f2;box-shadow:inset 0 2px 3px #fff,0 2px 5px rgba(0,0,0,.5),0 0 8px rgba(255,45,150,.7)}
+.hull.damaged .deck{background:repeating-linear-gradient(45deg,rgba(20,20,30,.55) 0 3px,transparent 3px 7px),linear-gradient(180deg,#cfd8e3,#5a6b80 60%,#26303d)}
+.cell.preview.bad .hull .deck{background:linear-gradient(180deg,#fff,#ffb3a3 40%,#d92d20 80%)}
 .fleetshow{display:flex;justify-content:center;gap:10px;font-size:30px;margin:8px 0 2px;filter:drop-shadow(0 6px 8px rgba(0,220,255,.35))}
 .fleetshow span{display:inline-block;animation:hullBob 2.6s ease-in-out infinite}
 .fleetshow span:nth-child(2){animation-delay:.35s}.fleetshow span:nth-child(3){animation-delay:.7s}.fleetshow span:nth-child(4){animation-delay:1.05s}
@@ -202,14 +233,14 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.1.3%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.1.4%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.3</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.4</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.3';
+var APP_VERSION='v1.1.4';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
@@ -254,8 +285,11 @@ function showTileFx(board,i,type){lastFx={board:board,i:i,type:type,id:Date.now(
   document.querySelectorAll('.fx-hit,.fx-miss,.fx-sunk').forEach(function(el){el.classList.remove('fx-hit','fx-miss','fx-sunk');});},1100);}
 function hullSpan(cells,i,icon,extra){var pos=cells.indexOf(i),h=cells.length<2||rc(cells[0])[0]===rc(cells[1])[0];
  var part=cells.length===1?'':pos===0?'stern':pos===cells.length-1?'bow':'mid';
- var sp=document.createElement('span');sp.className='hull '+(h?'h':'v')+(part&&part!=='mid'?' '+part+'-'+(h?'h':'v'):'')+(extra?' '+extra:'');
- sp.textContent=pos===Math.floor(cells.length/2)?icon:'';return sp;}
+ var ctr=pos===Math.floor(cells.length/2);
+ var sp=document.createElement('span');sp.className='hull '+(h?'h':'v')+(part&&part!=='mid'?' '+part+'-'+(h?'h':'v'):'')+(ctr?' ctr':'')+(extra?' '+extra:'');
+ ['deck','lights'].concat(part==='stern'?['engine']:[]).concat(part==='bow'?['beacon']:[]).forEach(function(cls){
+  var d=document.createElement('i');d.className=cls;sp.appendChild(d);});
+ if(ctr)sp.appendChild(document.createTextNode(icon));return sp;}
 function cellEl(board,i){var d=document.createElement('div');d.className='cell';d.dataset.i=i;
  if(board==='me'){var s=shipAt(G.myShips,i),shot=G.foeShots[i];
   if(s>=0){d.classList.add('ship');d.appendChild(hullSpan(G.myShips[s].cells,i,SHIPS()[s].icon,shot==='hit'||shot==='sunk'?'damaged':''));if(G.myShips[s].hits>=SHIPS()[s].len)d.classList.add('sunk');}
@@ -309,7 +343,12 @@ function paintPreview(){var kids=$('myGrid').children;
  for(var i=0;i<kids.length;i++){var on=preview&&preview.indexOf(i)>=0;
   kids[i].classList.toggle('preview',!!on);kids[i].classList.toggle('bad',!!on&&!previewOk);
   if(G&&G.phase==='place'){var p=rc(i);kids[i].classList.toggle('anchor',!!canPlace(G.myShips,selShip,p[0],p[1],horiz));}
-  kids[i].textContent=on?(previewOk?SHIPS()[selShip].icon:'✖'):myCellText(i);}}
+  var cell=kids[i];cell.innerHTML='';
+  if(on)cell.appendChild(hullSpan(preview,i,previewOk?SHIPS()[selShip].icon:'✖',''));
+  else{var si=shipAt(G.myShips,i),shot=G.foeShots[i];
+   if(si>=0)cell.appendChild(hullSpan(G.myShips[si].cells,i,SHIPS()[si].icon,shot==='hit'||shot==='sunk'?'damaged':''));
+   if(shot==='hit'||shot==='sunk'){var m=document.createElement('span');m.style.cssText='position:relative;z-index:3';m.textContent='💥';cell.appendChild(m);}
+   else if(shot==='miss')cell.textContent='💦';}}}
 function setPreview(i){previewAnchor=i;var p=rc(i);var ok=canPlace(G.myShips,selShip,p[0],p[1],horiz);
  preview=ok||rawCells(selShip,p[0],p[1],horiz);previewOk=!!ok;paintPreview();updatePlacementUI();}
 /* Dragging: the boat's centre sits under the finger and moves from its centre.
