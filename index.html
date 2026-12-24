@@ -32,6 +32,21 @@ select{font:inherit;font-weight:800;padding:10px 14px;border-radius:999px;border
 .cell.anchor{box-shadow:inset 0 0 0 2px rgba(255,210,60,.55)}
 .cell.preview{background:linear-gradient(160deg,#7dffb0,#12b76a)!important;outline:3px solid #fff;outline-offset:-3px}
 .cell.preview.bad{background:linear-gradient(160deg,#ff8a7a,#d92d20)!important}
+.cell.preview{animation:previewPop .28s ease-out}
+@keyframes previewPop{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.cell.fx-hit,.cell.fx-sunk,.cell.fx-miss{z-index:4}
+.cell.fx-hit{animation:tileHit .85s cubic-bezier(.2,1.6,.4,1)}
+.cell.fx-sunk{animation:tileHit 1.05s cubic-bezier(.2,1.6,.4,1)}
+.cell.fx-miss{animation:tileSplash .65s ease-out}
+.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after{position:absolute;inset:-55%;display:flex;align-items:center;justify-content:center;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+.cell.fx-hit::after{content:'💥';font-size:2.35em;animation:tileBurst .85s ease-out forwards}
+.cell.fx-sunk::after{content:'🔥';font-size:2.6em;animation:tileBurst 1.05s ease-out forwards}
+.cell.fx-miss::after{content:'💦';font-size:1.45em;animation:tileSplashFx .65s ease-out forwards}
+@keyframes tileHit{0%{transform:scale(1) rotate(0)}25%{transform:scale(1.48) rotate(-7deg);box-shadow:0 0 0 4px #fff,0 0 26px 8px rgba(255,90,40,.95)}55%{transform:scale(1.22) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes tileBurst{0%{opacity:0;transform:scale(.35) rotate(-18deg)}30%{opacity:1;transform:scale(1.25) rotate(6deg)}100%{opacity:0;transform:scale(1.65) rotate(14deg)}}
+@keyframes tileSplash{0%{transform:scale(1)}35%{transform:scale(1.18) translateY(-2px);box-shadow:0 0 0 3px rgba(0,220,255,.9),0 0 16px 4px rgba(0,160,255,.75)}100%{transform:scale(1)}}
+@keyframes tileSplashFx{0%{opacity:0;transform:scale(.45) translateY(18%)}35%{opacity:1;transform:scale(1.05) translateY(-8%)}100%{opacity:0;transform:scale(1.25) translateY(-28%)}}
+@media (prefers-reduced-motion:reduce){.cell.preview,.cell.fx-hit,.cell.fx-sunk,.cell.fx-miss,.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after{animation:none}.cell.fx-hit::after,.cell.fx-sunk::after,.cell.fx-miss::after{opacity:0}}
 #myGrid.placing{touch-action:none}
 .ships .btn.sel{outline:3px solid #fff;transform:scale(1.06)}
 .boardbox h3{text-align:center;margin-bottom:8px}
@@ -39,7 +54,7 @@ select{font:inherit;font-weight:800;padding:10px 14px;border-radius:999px;border
 .gridbox{background:rgba(255,210,60,.12);border:2px solid var(--gold);border-radius:16px;padding:12px;margin:12px auto;max-width:460px}
 .gridbox label{font-weight:900;color:var(--gold);font-size:18px}
 .gridbox select{font-size:18px;margin-top:6px;max-width:100%}
-.cell{min-width:0;min-height:0;border:1px solid rgba(0,220,255,.25);background:linear-gradient(160deg,rgba(0,80,160,.55),rgba(0,40,110,.65));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,3.4vw,20px);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.cell{position:relative;min-width:0;min-height:0;border:1px solid rgba(0,220,255,.25);background:linear-gradient(160deg,rgba(0,80,160,.55),rgba(0,40,110,.65));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,3.4vw,20px);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .cell.ship{background:linear-gradient(160deg,#ffe9a8,#ffb84d)}
 .cell.hit{background:linear-gradient(160deg,#ff5a3c,#c21807)}
 .cell.miss{background:rgba(255,255,255,.14)}
@@ -78,9 +93,10 @@ footer a{color:var(--cyan)}
 <div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
 <p><b>Placing your fleet</b></p>
 <p>1️⃣ Tap a ship in the tray (it lights up gold).</p>
-<p>2️⃣ Tap a gold-outlined spot on <b>your board (top)</b> — or press and drag across the board, then let go. Green = it fits, red = it doesn't.</p>
-<p>3️⃣ 🔄 <b>Rotate</b> flips the ship sideways/up-down. 🎲 <b>Random</b> places the whole fleet for you. Tap a placed ship's button to move it.</p>
-<p>4️⃣ All ships placed? Tap the big ⚔️ <b>Start battle</b>.</p>
+<p>2️⃣ Tap a tile on <b>your board (top)</b> to preview the ship there. Green = it fits, red = it doesn't.</p>
+<p>3️⃣ Tap the preview ship again (or its tray button) to rotate ↔️ sideways / ↕️ up-down. Happy? Tap <b>✅ Accept placement</b>.</p>
+<p>4️⃣ Faster: <b>tap and hold</b> a ship, drag it where you want, and release to place it. 🎲 <b>Random</b> places the whole fleet; 🧹 <b>Clear</b> starts placement over.</p>
+<p>5️⃣ All ships placed? Tap the big ⚔️ <b>Start battle</b>.</p>
 <p>▦ <b>Board size</b> (home screen): ⚡ 8×8 Quick (4 ships), ⭐ 10×10 Classic (5 ships), 🌊 12×12 Big (6 ships, incl. a 6-long flagship). Friend games use the room host's board size automatically.</p>
 <p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 hit, 💦 miss, 🔥 sunk! First to sink the whole fleet wins.</p>
 <p>📐 Screen size menu + slider above your board fits both boards to your screen width/height (saved) — that's how big it looks on screen; ▦ grid size (8/10/12) is picked on the home screen. Friend games: your fleet stays hidden on your phone — only shots are sent.</p>
@@ -90,8 +106,9 @@ footer a{color:var(--cyan)}
 <div id="status"></div>
 <div id="placeBar" class="card center">
 <div id="placeStep">Place your fleet 🍿</div>
-<p class="steps">1️⃣ Tap a ship &nbsp;→&nbsp; 2️⃣ Tap or drag on your board below &nbsp;→&nbsp; 3️⃣ Start battle</p>
+<p class="steps">1️⃣ Tap a tile to preview &nbsp;→&nbsp; 2️⃣ Tap the ship again to rotate ↔️/↕️ &nbsp;→&nbsp; 3️⃣ ✅ Accept placement<br><span class="muted">Or tap-hold, drag, and release to place.</span></p>
 <div class="ships" id="shipTray"></div>
+<div class="row"><button class="btn big gold" id="acceptBtn" disabled>✅ Accept placement</button></div>
 <div class="row">
 <button class="btn big ghost" id="rotateBtn">🔄 Rotate ↔️</button>
 <button class="btn big ghost" id="randomBtn">🎲 Random</button>
@@ -118,14 +135,14 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.0.5%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.0.6%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.5</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.6</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.0.5';
+var APP_VERSION='v1.0.6';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Battleship',icon:'🚢',len:4},{name:'Cruiser',icon:'⛴️',len:3},{name:'Submarine',icon:'🐠',len:3},{name:'Destroyer',icon:'🛥️',len:2}]},
@@ -137,7 +154,7 @@ if(!VARIANTS[gridPref])gridPref='10';
 function N(){return G?+G.grid:+gridPref;}
 function SHIPS(){return VARIANTS[String(N())].ships;}
 var SAVE='popmash_battleship_save_v1';
-var G=null,selShip=0,horiz=true,preview=null,previewOk=false,dragging=false,trayDrag=false;
+var G=null,selShip=0,horiz=true,preview=null,previewOk=false,previewAnchor=null,boardPointer=null,holdTimer=null,trayPointer=null,suppressTrayClickUntil=0,lastFx=null,fxTimer=null;
 var SIZE_PRESETS={fit:36,small:28,medium:44,large:60};
 var boardSize=localStorage.getItem('popmash_battleship_size')||'fit';
 var boardDvh=parseInt(localStorage.getItem('popmash_battleship_dvh')||'',10);
@@ -148,7 +165,7 @@ function applySize(){$('game').style.setProperty('--board-dvh',boardDvh+'dvh');
 var soundOn=localStorage.getItem('popmash_battleship_sound')!=='off';
 function idx(r,c){return r*N()+c} function rc(i){return[Math.floor(i/N()),i%N()]}
 function emptyShips(){return SHIPS().map(function(){return{cells:[],hits:0}})}
-function newGame(mode,grid){G={grid:String(grid||gridPref),mode:mode,phase:'place',myShips:emptyShips(),myShots:{},foeShots:{},turn:'me',aiShips:null,aiMem:{targets:[]},room:null,role:null,foeName:'Candy fleet',ready:false,foeReady:false,seq:0,foeSunk:0};selShip=0;save();showGame();render();}
+function newGame(mode,grid){G={grid:String(grid||gridPref),mode:mode,phase:'place',myShips:emptyShips(),myShots:{},foeShots:{},turn:'me',aiShips:null,aiMem:{targets:[]},room:null,role:null,foeName:'Candy fleet',ready:false,foeReady:false,seq:0,foeSunk:0};selShip=0;horiz=true;preview=null;previewOk=false;previewAnchor=null;lastFx=null;save();showGame();render();}
 function save(){try{if(G)localStorage.setItem(SAVE,JSON.stringify(G));}catch(e){}}
 function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.myShips){if(!VARIANTS[String(s.grid)])s.grid='10';if(s.myShips.length!==VARIANTS[String(s.grid)].ships.length)return null;return s;}}catch(e){}return null;}
 function showGame(){$('home').classList.add('hidden');$('game').classList.remove('hidden');}
@@ -162,67 +179,133 @@ function status(t){$('status').textContent=t;}
 var actx=null;
 function beep(f,d,type,g){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),gn=actx.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(g||.12,actx.currentTime);gn.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(d||.15));o.connect(gn);gn.connect(actx.destination);o.start();o.stop(actx.currentTime+(d||.15));}catch(e){}}
 function sfx(k){if(k==='hit'){beep(160,.25,'sawtooth',.18);beep(80,.3,'square',.12);}else if(k==='miss')beep(520,.18,'sine',.08);else if(k==='sunk'){[392,330,262,196].forEach(function(f,i){setTimeout(function(){beep(f,.25,'triangle',.15)},i*140)});}else if(k==='place')beep(660,.1,'triangle',.1);else if(k==='win'){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,.3,'triangle',.15)},i*160)});}else beep(440,.08,'sine',.06);if(navigator.vibrate&&k==='hit')navigator.vibrate(60);}
+function showTileFx(board,i,type){lastFx={board:board,i:i,type:type,id:Date.now()+'-'+Math.random()};
+ clearTimeout(fxTimer);fxTimer=setTimeout(function(){lastFx=null;
+  document.querySelectorAll('.fx-hit,.fx-miss,.fx-sunk').forEach(function(el){el.classList.remove('fx-hit','fx-miss','fx-sunk');});},1100);}
 function cellEl(board,i){var d=document.createElement('div');d.className='cell';d.dataset.i=i;
  if(board==='me'){var s=shipAt(G.myShips,i),shot=G.foeShots[i];
   if(s>=0){d.classList.add('ship');d.textContent='🍿';if(G.myShips[s].hits>=SHIPS()[s].len)d.classList.add('sunk');}
   if(shot==='hit'){d.classList.add('hit');d.textContent='💥';}else if(shot==='miss'){d.classList.add('miss');d.textContent='💦';}
   if(G.phase==='place'){var pp=rc(i);if(canPlace(G.myShips,selShip,pp[0],pp[1],horiz))d.classList.add('anchor');}
-  if(preview&&preview.indexOf(i)>=0){d.classList.add('preview');if(!previewOk)d.classList.add('bad');}
+  if(preview&&preview.indexOf(i)>=0){d.classList.add('preview');if(!previewOk)d.classList.add('bad');d.textContent=previewOk?SHIPS()[selShip].icon:'✖';}
  }else{var sh=G.myShots[i];
   if(sh==='hit'){d.classList.add('hit');d.textContent='💥';}else if(sh==='miss'){d.classList.add('miss');d.textContent='💦';}
   else if(sh==='sunk'){d.classList.add('sunk');d.textContent='🔥';}}
+ if(lastFx&&lastFx.board===board&&lastFx.i===i)d.classList.add('fx-'+lastFx.type);
  return d;}
 function render(){if(!G)return;var mg=$('myGrid'),eg=$('enemyGrid');mg.innerHTML='';eg.innerHTML='';
  mg.style.setProperty('--n',N());eg.style.setProperty('--n',N());$('gridBadge').textContent='▦ '+VARIANTS[String(N())].label;
  for(var i=0;i<N()*N();i++){mg.appendChild(cellEl('me',i));eg.appendChild(cellEl('foe',i));}
  var tray=$('shipTray');tray.innerHTML='';
- SHIPS().forEach(function(s,i){var b=document.createElement('button');b.className='btn '+(i===selShip?'gold sel':'ghost');b.style.fontSize='16px';b.style.padding='12px 16px';b.textContent=s.icon+' '+s.name+' ('+s.len+')'+(G.myShips[i].cells.length?' ✓':'');b.onclick=function(){selShip=i;preview=null;sfx('tap');render();};
-  b.addEventListener('pointerdown',function(){selShip=i;trayDrag=true;render();});
+ SHIPS().forEach(function(s,i){var b=document.createElement('button');b.className='btn '+(i===selShip?'gold sel':'ghost');b.style.fontSize='16px';b.style.padding='12px 16px';b.textContent=s.icon+' '+s.name+' ('+s.len+')'+(G.myShips[i].cells.length?' ✓':'');
+  b.onclick=function(){if(Date.now()<suppressTrayClickUntil)return;
+   if(i===selShip)rotatePreview();else{selectShip(i,true);sfx('tap');render();}};
+  b.addEventListener('pointerdown',function(e){trayPointer={i:i,wasSel:i===selShip,x:e.clientX,y:e.clientY,dragging:false};
+   if(i!==selShip){selectShip(i,true);render();}});
   tray.appendChild(b);});
- $('placeBar').classList.toggle('hidden',G.phase!=='place');
- $('myGrid').classList.toggle('placing',G.phase==='place');
- var placed=G.myShips.filter(function(s){return s.cells.length;}).length;
- $('placeStep').textContent=allPlaced()?('✅ All '+SHIPS().length+' ships placed — tap Start battle!'):
-   'Ship '+(placed+1)+' of '+SHIPS().length+': place your '+SHIPS()[selShip].icon+' '+SHIPS()[selShip].name+' ('+SHIPS()[selShip].len+' long, '+(horiz?'↔️ sideways':'↕️ up-down')+')';
- $('rotateBtn').textContent=horiz?'🔄 Rotate ↕️':'🔄 Rotate ↔️';
- $('startBtn').disabled=!allPlaced();
+ updatePlacementUI();
  $('enemyTitle').textContent=G.phase==='place'?'🍬 Enemy fleet — underneath, battle after placement':(G.mode==='friend'?('🎯 '+(G.foeName||'Friend')+' — tap to fire!'):'🍬 Candy fleet — tap to fire!');
  $('score').textContent=(G.phase==='battle'||G.phase==='over')?('Your ships sunk: '+sunkCount(G.myShips)+'/'+SHIPS().length+' · Enemy ships sunk: '+(G.foeSunk||0)+'/'+SHIPS().length):'';
  save();}
 function rawCells(si,r,c,h){var cells=[];for(var k=0;k<SHIPS()[si].len;k++){var rr=h?r:r+k,cc=h?c+k:c;if(rr<N()&&cc<N())cells.push(idx(rr,cc));}return cells;}
-function setPreview(i){var p=rc(i);var ok=canPlace(G.myShips,selShip,p[0],p[1],horiz);
- preview=ok||rawCells(selShip,p[0],p[1],horiz);previewOk=!!ok;paintPreview();}
+function shipHoriz(i){var cells=G.myShips[i].cells;if(cells.length<2)return true;return rc(cells[0])[0]===rc(cells[1])[0];}
+function updatePlacementUI(){if(!G)return;
+ $('placeBar').classList.toggle('hidden',G.phase!=='place');
+ $('myGrid').classList.toggle('placing',G.phase==='place');
+ var trayKids=$('shipTray').children;
+ for(var i=0;i<trayKids.length;i++){var sh=SHIPS()[i];
+  trayKids[i].className='btn '+(i===selShip?'gold sel':'ghost');
+  trayKids[i].textContent=sh.icon+' '+sh.name+' ('+sh.len+')'+(G.myShips[i].cells.length?' ✓':'');}
+ var placed=G.myShips.filter(function(sh){return sh.cells.length;}).length;
+ var cur=SHIPS()[selShip];
+ if(preview&&previewOk)$('placeStep').textContent='👀 Preview: '+cur.icon+' '+cur.name+' '+(horiz?'↔️ sideways':'↕️ up-down')+' — tap it to rotate, then ✅ Accept';
+ else if(preview)$('placeStep').textContent='⚠️ '+cur.icon+' '+cur.name+" doesn't fit there — tap it to rotate or tap another tile";
+ else if(allPlaced())$('placeStep').textContent='✅ All '+SHIPS().length+' ships placed — tap Start battle!';
+ else $('placeStep').textContent='Ship '+(placed+1)+' of '+SHIPS().length+': tap a tile for your '+cur.icon+' '+cur.name+' ('+cur.len+' long, '+(horiz?'↔️ sideways':'↕️ up-down')+')';
+ $('acceptBtn').disabled=!(preview&&previewOk);
+ $('acceptBtn').textContent=preview?('✅ Accept placement — '+cur.icon+' '+cur.name):'✅ Accept placement';
+ $('rotateBtn').textContent=horiz?'🔄 Rotate ↕️':'🔄 Rotate ↔️';
+ $('startBtn').disabled=!allPlaced()||!!preview;}
+function myCellText(i){var shot=G.foeShots[i];
+ if(shot==='hit')return'💥';if(shot==='miss')return'💦';
+ return shipAt(G.myShips,i)>=0?'🍿':'';}
 function paintPreview(){var kids=$('myGrid').children;
  for(var i=0;i<kids.length;i++){var on=preview&&preview.indexOf(i)>=0;
-  kids[i].classList.toggle('preview',!!on);kids[i].classList.toggle('bad',!!on&&!previewOk);}}
-function placeAt(i){var p=rc(i);var cells=canPlace(G.myShips,selShip,p[0],p[1],horiz);
- if(!cells){preview=null;status("⚠️ Doesn't fit there — tap a gold-outlined spot or Rotate.");sfx('miss');render();return;}
- G.myShips[selShip].cells=cells;preview=null;sfx('place');
- var next=G.myShips.findIndex(function(s){return !s.cells.length;});if(next>=0)selShip=next;
- status(allPlaced()?'✅ Fleet ready — tap Start battle!':'👍 Placed! Next: '+SHIPS()[selShip].name+' ('+SHIPS()[selShip].len+')');render();}
+  kids[i].classList.toggle('preview',!!on);kids[i].classList.toggle('bad',!!on&&!previewOk);
+  if(G&&G.phase==='place'){var p=rc(i);kids[i].classList.toggle('anchor',!!canPlace(G.myShips,selShip,p[0],p[1],horiz));}
+  kids[i].textContent=on?(previewOk?SHIPS()[selShip].icon:'✖'):myCellText(i);}}
+function setPreview(i){previewAnchor=i;var p=rc(i);var ok=canPlace(G.myShips,selShip,p[0],p[1],horiz);
+ preview=ok||rawCells(selShip,p[0],p[1],horiz);previewOk=!!ok;paintPreview();updatePlacementUI();}
+function clearPreview(){preview=null;previewOk=false;previewAnchor=null;paintPreview();updatePlacementUI();}
+function selectShip(i,showExisting){selShip=i;
+ if(showExisting&&G.myShips[i].cells.length){horiz=shipHoriz(i);previewAnchor=G.myShips[i].cells[0];
+  preview=G.myShips[i].cells.slice();previewOk=true;}
+ else{preview=null;previewOk=false;previewAnchor=null;}
+ paintPreview();updatePlacementUI();}
+function rotatePreview(){if(!G||G.phase!=='place')return;horiz=!horiz;sfx('tap');
+ if(previewAnchor!==null)setPreview(previewAnchor);else{paintPreview();updatePlacementUI();}
+ status(preview?(previewOk?('🔄 Now '+(horiz?'↔️ sideways':'↕️ up-down')+' — ✅ Accept placement when ready')
+  :('🔄 Now '+(horiz?'↔️ sideways':'↕️ up-down')+" — still doesn't fit, tap another tile"))
+  :(horiz?'↔️ Ship sideways — tap a tile':'↕️ Ship up-down — tap a tile'));}
+function commitPreview(){if(!preview||!previewOk||previewAnchor===null){
+  status("⚠️ That spot doesn't fit — tap the ship to rotate or tap another tile.");sfx('miss');return false;}
+ var p=rc(previewAnchor),cells=canPlace(G.myShips,selShip,p[0],p[1],horiz);
+ if(!cells){status("⚠️ That spot doesn't fit — tap the ship to rotate or tap another tile.");sfx('miss');return false;}
+ var doneShip=selShip;G.myShips[selShip].cells=cells;
+ preview=null;previewOk=false;previewAnchor=null;sfx('place');
+ var next=G.myShips.findIndex(function(sh){return !sh.cells.length;});
+ if(next>=0)selShip=next;
+ status(allPlaced()?'✅ Fleet ready — tap Start battle!'
+  :'👍 '+SHIPS()[doneShip].name+' placed! Next: tap a tile for '+SHIPS()[selShip].name+' ('+SHIPS()[selShip].len+')');
+ render();return true;}
 function cellFromEvent(e){var el=document.elementFromPoint(e.clientX,e.clientY);
  var t=el&&el.closest?el.closest('.cell'):null;
  return (t&&$('myGrid').contains(t))?+t.dataset.i:null;}
 $('myGrid').addEventListener('pointerdown',function(e){if(!G||G.phase!=='place')return;
- var i=cellFromEvent(e);if(i===null)return;dragging=true;setPreview(i);e.preventDefault();});
-$('myGrid').addEventListener('pointermove',function(e){if(!G||G.phase!=='place')return;
- var i=cellFromEvent(e);if(i!==null)setPreview(i);});
-$('myGrid').addEventListener('pointerup',function(e){if(!G||G.phase!=='place'||!dragging)return;
- dragging=false;var i=cellFromEvent(e);if(i!==null)placeAt(i);});
-$('myGrid').addEventListener('pointercancel',function(){dragging=false;preview=null;paintPreview();});
-document.addEventListener('pointermove',function(e){if(!trayDrag||!G||G.phase!=='place')return;
- var i=cellFromEvent(e);if(i!==null)setPreview(i);});
-document.addEventListener('pointerup',function(e){if(!trayDrag)return;trayDrag=false;
- if(!G||G.phase!=='place')return;var i=cellFromEvent(e);if(i!==null)placeAt(i);});
-$('rotateBtn').onclick=function(){horiz=!horiz;preview=null;sfx('tap');status(horiz?'↔️ Ship sideways':'↕️ Ship up-down');render();};
-$('randomBtn').onclick=function(){G.myShips=randomFleet();sfx('place');status('🎲 Fleet placed — Start battle, or tap a ship to move it.');render();};
-$('clearBtn').onclick=function(){G.myShips=emptyShips();selShip=0;render();};
+ var i=cellFromEvent(e);if(i===null)return;e.preventDefault();
+ var tappedPreview=!!(preview&&preview.indexOf(i)>=0),keepPreview=false;
+ if(!tappedPreview){var existing=shipAt(G.myShips,i);
+  if(existing>=0){selectShip(existing,true);keepPreview=true;}else setPreview(i);}
+ boardPointer={i:i,x:e.clientX,y:e.clientY,wasPreview:tappedPreview,keepPreview:keepPreview,hold:false,moved:false};
+ clearTimeout(holdTimer);
+ holdTimer=setTimeout(function(){if(!boardPointer)return;boardPointer.hold=true;
+  if(navigator.vibrate)navigator.vibrate(18);
+  status('✋ Drag to relocate — release to place');},280);});
+$('myGrid').addEventListener('pointermove',function(e){if(!G||G.phase!=='place'||!boardPointer)return;
+ if(Math.hypot(e.clientX-boardPointer.x,e.clientY-boardPointer.y)>12)boardPointer.moved=true;
+ var i=cellFromEvent(e);if(i!==null&&(boardPointer.hold||boardPointer.moved)){boardPointer.i=i;setPreview(i);}});
+$('myGrid').addEventListener('pointerup',function(e){if(!G||G.phase!=='place'||!boardPointer)return;
+ clearTimeout(holdTimer);var bp=boardPointer;boardPointer=null;
+ var i=cellFromEvent(e);if(i===null)i=bp.i;
+ if(bp.hold){setPreview(i);
+  if(!commitPreview())status("⚠️ Doesn't fit there — tap the ship to rotate, drag again, or tap another tile.");}
+ else if(bp.wasPreview&&!bp.moved)rotatePreview();
+ else if(bp.keepPreview&&!bp.moved)status('👀 '+SHIPS()[selShip].name+' selected — tap it again to rotate, drag to move, or ✅ Accept');
+ else{setPreview(i);status(previewOk?'👀 Preview set — tap the ship to rotate, or ✅ Accept placement'
+   :"⚠️ Doesn't fit there — tap the ship to rotate or tap another tile.");}});
+$('myGrid').addEventListener('pointercancel',function(){clearTimeout(holdTimer);boardPointer=null;});
+document.addEventListener('pointermove',function(e){if(!trayPointer||!G||G.phase!=='place')return;
+ var i=cellFromEvent(e);
+ if(i!==null&&(trayPointer.dragging||Math.hypot(e.clientX-trayPointer.x,e.clientY-trayPointer.y)>12)){
+  trayPointer.dragging=true;setPreview(i);}});
+document.addEventListener('pointerup',function(e){if(!trayPointer)return;
+ var tp=trayPointer;trayPointer=null;suppressTrayClickUntil=Date.now()+450;
+ if(!G||G.phase!=='place')return;
+ var i=cellFromEvent(e);
+ if(tp.dragging&&i!==null){setPreview(i);
+  if(!commitPreview())status("⚠️ Doesn't fit there — tap the ship to rotate or tap another tile.");}
+ else if(tp.wasSel&&i===null)rotatePreview();});
+$('acceptBtn').onclick=function(){commitPreview();};
+$('rotateBtn').onclick=function(){rotatePreview();};
+$('randomBtn').onclick=function(){G.myShips=randomFleet();preview=null;previewOk=false;previewAnchor=null;sfx('place');status('🎲 Fleet placed — Start battle, or tap a ship to move it.');render();};
+$('clearBtn').onclick=function(){G.myShips=emptyShips();selShip=0;horiz=true;preview=null;previewOk=false;previewAnchor=null;status('🧹 Cleared — tap a tile to preview your first ship.');render();};
 function applyShot(ships,shots,i){var s=shipAt(ships,i);if(s<0){shots[i]='miss';return{hit:false};}ships[s].hits++;var sunk=ships[s].hits>=SHIPS()[s].len;shots[i]=sunk?'sunk':'hit';if(sunk)ships[s].cells.forEach(function(c){shots[c]='sunk';});return{hit:true,sunk:sunk,ship:SHIPS()[s].name,win:sunkCount(ships)>=SHIPS().length};}
 $('enemyGrid').addEventListener('click',function(e){var t=e.target.closest('.cell');if(!t||!G)return;var i=+t.dataset.i;
  if(G.phase!=='battle'){if(G.phase==='place')status('Place your fleet first, then Start battle ⚔️');return;}
  if(G.turn!=='me'){status('⏳ Waiting for the other fleet…');return;}
  if(G.myShots[i]){status('Already fired there!');return;}
  if(G.mode==='ai'){var r=applyShot(G.aiShips,G.myShots,i);G.foeSunk=sunkCount(G.aiShips);
+  showTileFx('foe',i,r.sunk?'sunk':r.hit?'hit':'miss');
   if(r.win){G.phase='over';status('🏆 YOU WIN! Candy fleet sunk! 🍿🎉');sfx('win');render();return;}
   status(r.sunk?('🔥 Sunk their '+r.ship+'!'):r.hit?'💥 HIT!':'💦 Miss…');sfx(r.sunk?'sunk':r.hit?'hit':'miss');
   G.turn='foe';render();setTimeout(aiTurn,750);
@@ -233,12 +316,13 @@ function aiPick(){var m=G.aiMem;
  if(!opts.length)for(var j=0;j<N()*N();j++)if(!G.foeShots[j])opts.push(j);
  return opts[Math.floor(Math.random()*opts.length)];}
 function aiTurn(){if(!G||G.phase!=='battle')return;var i=aiPick(),r=applyShot(G.myShips,G.foeShots,i);
+ showTileFx('me',i,r.sunk?'sunk':r.hit?'hit':'miss');
  if(r.hit&&!r.sunk){var p=rc(i);[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=p[0]+d[0],cc=p[1]+d[1];if(rr>=0&&rr<N()&&cc>=0&&cc<N()&&!G.foeShots[idx(rr,cc)])G.aiMem.targets.push(idx(rr,cc));});}
  if(r.sunk)G.aiMem.targets=[];
  if(r.win){G.phase='over';status('💀 Candy fleet wins — your popcorn got popped. Rematch?');sfx('sunk');render();return;}
  status(r.sunk?('🔥 They sunk your '+r.ship+'! Your turn.'):r.hit?'💥 They hit your fleet! Your turn.':'💦 They missed. Your turn — fire!');
  sfx(r.sunk?'sunk':r.hit?'hit':'miss');G.turn='me';render();}
-$('startBtn').onclick=function(){if(!allPlaced())return;
+$('startBtn').onclick=function(){if(preview){status('✅ Accept placement first — or tap another tile.');return;}if(!allPlaced())return;
  if(G.mode==='ai'){G.aiShips=randomFleet();G.phase='battle';G.turn='me';status('⚔️ Battle! Tap the candy board to fire.');sfx('tap');render();}
  else{G.ready=true;G.phase='wait';status(G.foeReady?'⚔️ Battle starting…':'✅ Fleet ready — waiting for friend to place theirs…');sendMsg({t:'ready',grid:String(G.grid)});maybeStartFriend();render();}};
 /* MQTT friend play — fleets never leave the phone, only shots/results */
@@ -262,7 +346,7 @@ function sendMsg(m){if(!G||!G.room)return;m.from=myId;m.id=myId+'-'+Date.now()+'
 function maybeStartFriend(){if(G.ready&&G.foeReady&&G.phase==='wait'){G.phase='battle';G.turn=G.role==='host'?'me':'foe';status(G.turn==='me'?'⚔️ Battle! You fire first.':'⚔️ Battle! Friend fires first — hold on…');sfx('tap');render();}}
 function adoptGrid(grid){grid=String(grid);if(!VARIANTS[grid]||String(G.grid)===grid)return false;
  G.grid=grid;gridPref=grid;localStorage.setItem('popmash_battleship_grid',grid);syncGridSel();
- G.myShips=emptyShips();G.myShots={};G.foeShots={};G.ready=false;G.foeReady=false;G.foeSunk=0;G.phase='place';selShip=0;preview=null;save();return true;}
+ G.myShips=emptyShips();G.myShots={};G.foeShots={};G.ready=false;G.foeReady=false;G.foeSunk=0;G.phase='place';selShip=0;preview=null;previewOk=false;previewAnchor=null;save();return true;}
 function onMsg(m){if(!G||m.from===myId||seen[m.id])return;seen[m.id]=1;
  if(m.t==='hello'){G.foeName=m.name||'Friend';
   if(G.role==='guest'&&m.grid&&adoptGrid(m.grid))status('▦ Host picked '+VARIANTS[String(G.grid)].label+' — place your '+SHIPS().length+' ships!');
@@ -273,12 +357,14 @@ function onMsg(m){if(!G||m.from===myId||seen[m.id])return;seen[m.id]=1;
   render();}
  else if(m.t==='ready'){if(G.role==='guest'&&m.grid&&G.phase!=='battle'&&G.phase!=='over')adoptGrid(m.grid);G.foeReady=true;if(G.phase==='wait')maybeStartFriend();else if(G.phase==='place')status('✅ Friend is ready — place your fleet and Start!');render();}
  else if(m.t==='shot'&&G.phase==='battle'&&m.i>=0&&m.i<N()*N()){var s=shipAt(G.myShips,m.i),r=applyShot(G.myShips,G.foeShots,m.i);
+  showTileFx('me',m.i,r.sunk?'sunk':r.hit?'hit':'miss');
   sendMsg({t:'result',i:m.i,hit:r.hit,sunk:!!r.sunk,ship:r.ship||null,win:!!r.win,sunkCells:r.sunk?G.myShips[s].cells:null});
   if(r.win){G.phase='over';status('💀 '+(G.foeName||'Friend')+' sunk your fleet. Rematch?');sfx('sunk');}
   else{status(r.sunk?('🔥 They sunk your '+r.ship+'! Your turn.'):r.hit?'💥 They hit you! Your turn.':'💦 They missed. Your turn!');sfx(r.sunk?'sunk':r.hit?'hit':'miss');G.turn='me';}
   render();}
  else if(m.t==='result'){var i=m.i;
   if(!m.hit)G.myShots[i]='miss';else if(m.sunk){(m.sunkCells||[i]).forEach(function(c){G.myShots[c]='sunk'});G.foeSunk=(G.foeSunk||0)+1;}else G.myShots[i]='hit';
+  showTileFx('foe',i,m.sunk?'sunk':m.hit?'hit':'miss');
   if(m.win){G.phase='over';status('🏆 YOU WIN! Fleet sunk! 🍿🎉');sfx('win');}
   else{status(m.sunk?('🔥 Sunk their '+m.ship+'! Waiting…'):m.hit?'💥 HIT! Waiting for their shot…':'💦 Miss. Waiting…');sfx(m.sunk?'sunk':m.hit?'hit':'miss');G.turn='foe';}
   render();}
