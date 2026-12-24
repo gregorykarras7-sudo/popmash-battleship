@@ -229,6 +229,7 @@ footer a{color:var(--cyan)}
 </div>
 </section>
 <section id="game" class="hidden">
+<div class="row" style="justify-content:flex-start;margin:0 0 8px"><button class="btn small ghost" id="exitMainBtn" type="button">🚪 Exit to Main Menu</button></div>
 <div id="status"></div>
 <div id="endBanner" class="card center hidden" style="border:2px solid gold;background:linear-gradient(180deg,#2a2150,#171238)"><div id="endTitle" style="font-size:30px;font-weight:900"></div><div id="endSub" style="font-size:18px;margin:6px 0"></div><button class="btn big gold" id="endNewBtn">🔁 Play again</button></div>
 <div id="placeBar" class="card center">
@@ -265,7 +266,7 @@ footer a{color:var(--cyan)}
 <div class="boardbox"><h3 id="enemyTitle">🍬 Candy fleet — tap to fire!</h3><div class="grid" id="enemyGrid"></div></div>
 </div>
 <div class="card center"><div class="row">
-<button class="btn small ghost" id="homeBtn">🏠 Home</button>
+<button class="btn small ghost" id="homeBtn" type="button">🚪 Exit to Main Menu</button>
 <button class="btn small ghost" id="newBtn">🔁 New game</button>
 <button class="btn small ghost" data-music-btn>🎵 Music</button>
 </div><p class="muted" id="score"></p></div>
@@ -275,14 +276,14 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.2.3%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.2.4%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.3</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.4</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.3';
+var APP_VERSION='v1.2.4';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
@@ -609,6 +610,7 @@ $('btnCreate').onclick=function(){var code='',chars='ABCDEFGHJKMNPQRSTUVWXYZ2345
 $('btnJoin').onclick=function(){var code=$('joinCode').value.trim().toUpperCase();if(code.length<4){alert('Enter the room code');return;}startFriend('guest',code);};
 $('btnResume').onclick=function(){var s=loadSave();if(!s)return;G=s;showGame();status(G.phase==='battle'?'▶ Resumed — '+(G.turn==='me'?'your turn, fire!':'waiting…'):G.phase==='over'?(G.winner?('🏆 Winner: '+(G.winner==='me'?'You':foeLabel())+' · 💀 Loser: '+(G.winner==='me'?foeLabel():'You')):'Game over — New game?'):'▶ Resumed — place your fleet.');if(G.mode==='friend'&&G.room)connectRoom();render();if(G.phase==='place'&&!allPlaced())autoStartNextShip();};
 $('homeBtn').onclick=function(){save();showHome();};
+$('exitMainBtn').onclick=function(){save();showHome();};
 $('endNewBtn').onclick=function(){$('newBtn').click();};
 $('newBtn').onclick=function(){if(G&&G.mode==='friend'){var room=G.room,role=G.role;var keepGrid=G.grid;sendMsg({t:'rematch',grid:String(keepGrid)});newGame('friend',keepGrid);G.room=room;G.role=role;G.name='Popcorn Captain';status('🔁 New fleet — place your ships!');connectRoom();render();}else{newGame('ai',G?G.grid:gridPref);status('Place your popcorn fleet 🍿');}};
 $('helpBtn').onclick=function(){$('help').classList.toggle('hidden');};
