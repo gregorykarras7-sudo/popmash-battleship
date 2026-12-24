@@ -116,6 +116,36 @@ select{font:inherit;font-weight:800;padding:10px 14px;border-radius:999px;border
 .hull.candy .deck{background:linear-gradient(180deg,#fff,#ffc7e6 35%,#ff2d96 75%,#7a0047);border-color:#ffe0f2;box-shadow:inset 0 2px 3px #fff,0 2px 5px rgba(0,0,0,.5),0 0 8px rgba(255,45,150,.7)}
 .hull.damaged .deck{background:repeating-linear-gradient(45deg,rgba(20,20,30,.55) 0 3px,transparent 3px 7px),linear-gradient(180deg,#cfd8e3,#5a6b80 60%,#26303d)}
 .cell.preview.bad .hull.previewhull .deck{background:linear-gradient(180deg,#fff,#ffb3a3 40%,#d92d20 80%)}
+/* Fine boat detail: turrets, rails, keel/wake, windows, rivets, sprinkles */
+.hull .turret{position:absolute;pointer-events:none;z-index:3;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff,#bfeaff 38%,#2f7fc9 72%,#0a2c5e);
+ border:1px solid rgba(220,245,255,.9);box-shadow:inset 0 2px 3px #fff,inset 0 -3px 4px rgba(0,10,50,.7),0 2px 4px rgba(0,0,0,.55)}
+.hull.h .turret{left:38%;top:30%;width:24%;height:40%}
+.hull.v .turret{top:38%;left:30%;height:24%;width:40%}
+.hull .turret::after{content:'';position:absolute;background:linear-gradient(90deg,#dff6ff,#5a7d99);border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.hull.h .turret::after{left:82%;top:42%;width:95%;height:16%}
+.hull.v .turret::after{top:82%;left:42%;height:95%;width:16%;background:linear-gradient(180deg,#dff6ff,#5a7d99)}
+.hull .rail{position:absolute;pointer-events:none;z-index:3;opacity:.9}
+.hull.h .rail{inset:8% 6% auto;height:7%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.95) 0 2px,transparent 2px 9px);border-bottom:1px solid rgba(255,255,255,.8)}
+.hull.v .rail{inset:6% auto 6% 8%;width:7%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.95) 0 2px,transparent 2px 9px);border-right:1px solid rgba(255,255,255,.8)}
+.hull .keel{position:absolute;pointer-events:none;z-index:1;opacity:.95}
+.hull.h .keel{inset:auto 4% 3%;height:13%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.0),rgba(160,240,255,.85) 55%,rgba(255,255,255,.95));filter:blur(.4px)}
+.hull.v .keel{inset:4% 3% 4% auto;width:13%;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(160,240,255,.85) 55%,rgba(255,255,255,.95));filter:blur(.4px)}
+.hull .windows{position:absolute;pointer-events:none;z-index:3}
+.hull.h .windows{inset:auto 12% 20%;height:13%;background:radial-gradient(circle,#fff8d6 0 30%,#ffd23c 38% 58%,transparent 66%) 0 0/20% 100% repeat-x;filter:drop-shadow(0 0 3px #ffd23c)}
+.hull.v .windows{inset:12% 20% 12% auto;width:13%;background:radial-gradient(circle,#fff8d6 0 30%,#ffd23c 38% 58%,transparent 66%) 0 0/100% 20% repeat-y;filter:drop-shadow(0 0 3px #ffd23c)}
+.hull.candy{background:
+ radial-gradient(circle at 22% 30%,#fff 0 4%,transparent 5%),radial-gradient(circle at 68% 62%,#ffe93c 0 4%,transparent 5%),
+ radial-gradient(circle at 45% 78%,#00ffe0 0 4%,transparent 5%),radial-gradient(circle at 82% 24%,#fff 0 3%,transparent 4%),
+ repeating-linear-gradient(90deg,transparent 0 30%,rgba(90,0,50,.35) 30% 33%,transparent 33% 63%,rgba(90,0,50,.35) 63% 66%,transparent 66%),
+ linear-gradient(180deg,#fff0f8,#ffb3dd 20%,#ff2d96 48%,#a1005e 75%,#4d0030)}
+.hull.candy.v{background:
+ radial-gradient(circle at 30% 22%,#fff 0 4%,transparent 5%),radial-gradient(circle at 62% 68%,#ffe93c 0 4%,transparent 5%),
+ radial-gradient(circle at 78% 45%,#00ffe0 0 4%,transparent 5%),radial-gradient(circle at 24% 82%,#fff 0 3%,transparent 4%),
+ repeating-linear-gradient(0deg,transparent 0 30%,rgba(90,0,50,.35) 30% 33%,transparent 33% 63%,rgba(90,0,50,.35) 63% 66%,transparent 66%),
+ linear-gradient(90deg,#fff0f8,#ffb3dd 20%,#ff2d96 48%,#a1005e 75%,#4d0030)}
+.hull.candy .turret{background:radial-gradient(circle at 35% 30%,#fff,#ffd3ec 38%,#ff2d96 72%,#5e0038)}
+.hull.damaged .turret{background:radial-gradient(circle at 35% 30%,#e8eef4,#8a99a8 45%,#33404e 80%)}
 .fleetshow{display:flex;justify-content:center;gap:10px;font-size:30px;margin:8px 0 2px;filter:drop-shadow(0 6px 8px rgba(0,220,255,.35))}
 .fleetshow span{display:inline-block;animation:hullBob 2.6s ease-in-out infinite}
 .fleetshow span:nth-child(2){animation-delay:.35s}.fleetshow span:nth-child(3){animation-delay:.7s}.fleetshow span:nth-child(4){animation-delay:1.05s}
@@ -246,14 +276,14 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.1.7%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.1.8%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.7</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.8</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.7';
+var APP_VERSION='v1.1.8';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
@@ -312,7 +342,7 @@ function hullSpan(cells,i,icon,extra,opts){opts=opts||{};var len=opts.len||cells
  var part=len===1?'':pos===0?'stern':pos===len-1?'bow':'mid';
  var ctr=pos===Math.floor(len/2);
  var sp=document.createElement('span');sp.className='hull '+(h?'h':'v')+(part&&part!=='mid'?' '+part+'-'+(h?'h':'v'):'')+(ctr?' ctr':'')+(extra?' '+extra:'');
- ['deck','lights'].concat(part==='stern'?['engine']:[]).concat(part==='bow'?['beacon']:[]).forEach(function(cls){
+ ['keel','deck','rail','windows','lights'].concat(ctr?[]:['turret']).concat(part==='stern'?['engine']:[]).concat(part==='bow'?['beacon']:[]).forEach(function(cls){
   var d=document.createElement('i');d.className=cls;sp.appendChild(d);});
  if(ctr)sp.appendChild(document.createTextNode(icon));return sp;}
 function previewCoords(){if(!preview||previewAnchor===null)return[];var len=SHIPS()[selShip].len,p=rc(previewAnchor),out=[];
@@ -331,7 +361,13 @@ function cellEl(board,i){var d=document.createElement('div');d.className='cell';
   if(G.phase==='place'){var pp=rc(i);if(canPlace(G.myShips,selShip,pp[0],pp[1],horiz))d.classList.add('anchor');}
   if(preview&&preview.indexOf(i)>=0){d.classList.add('preview');if(!previewOk)d.classList.add('bad');}
  }else{var sh=G.myShots[i];
-  if(sh==='hit'){d.classList.add('hit');d.textContent='💥';}else if(sh==='miss'){d.classList.add('miss');d.textContent='💦';}
+  var foeCells=null,foeIcon='🍬';
+  if(G.aiShips){var fs=shipAt(G.aiShips,i);if(fs>=0&&(sh==='sunk'||G.phase==='over')){foeCells=G.aiShips[fs].cells;foeIcon=SHIPS()[fs].icon;}}
+  if(!foeCells&&sh==='sunk'&&G.foeHull&&G.foeHull[i])foeCells=G.foeHull[i];
+  if(foeCells){d.classList.add(sh==='sunk'?'sunk':'ship');
+   d.appendChild(hullSpan(foeCells,i,foeIcon,'candy'+(sh==='hit'||sh==='sunk'?' damaged':'')));
+   if(sh==='hit'||sh==='sunk'){var fm=document.createElement('span');fm.style.cssText='position:relative;z-index:4;font-size:.72em';fm.textContent=sh==='sunk'?'🔥':'💥';d.appendChild(fm);}}
+  else if(sh==='hit'){d.classList.add('hit');d.textContent='💥';}else if(sh==='miss'){d.classList.add('miss');d.textContent='💦';}
   else if(sh==='sunk'){d.classList.add('sunk');d.appendChild(hullSpan([i],i,'🍬','candy damaged'));}}
  if(lastFx&&lastFx.board===board&&lastFx.i===i)d.classList.add('fx-'+lastFx.type);
  return d;}
@@ -557,7 +593,7 @@ function onMsg(m){if(!G||m.from===myId||seen[m.id])return;seen[m.id]=1;
   else{status(r.sunk?('🔥 They sunk your '+r.ship+'! Your turn.'):r.hit?'💥 They hit you! Your turn.':'💦 They missed. Your turn!');sfx(r.sunk?'sunk':r.hit?'hit':'miss');G.turn='me';}
   render();}
  else if(m.t==='result'){var i=m.i;
-  if(!m.hit)G.myShots[i]='miss';else if(m.sunk){(m.sunkCells||[i]).forEach(function(c){G.myShots[c]='sunk'});G.foeSunk=(G.foeSunk||0)+1;}else G.myShots[i]='hit';
+  if(!m.hit)G.myShots[i]='miss';else if(m.sunk){G.foeHull=G.foeHull||{};(m.sunkCells||[i]).forEach(function(c){G.myShots[c]='sunk';G.foeHull[c]=(m.sunkCells||[i]);});G.foeSunk=(G.foeSunk||0)+1;}else G.myShots[i]='hit';
   showTileFx('foe',i,m.sunk?'sunk':m.hit?'hit':'miss');
   if(m.win){announceEnd(true);}
   else{status(m.sunk?('🔥 Sunk their '+m.ship+'! Waiting…'):m.hit?'💥 HIT! Waiting for their shot…':'💦 Miss. Waiting…');sfx(m.sunk?'sunk':m.hit?'hit':'miss');G.turn='foe';}
