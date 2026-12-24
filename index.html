@@ -219,11 +219,10 @@ footer a{color:var(--cyan)}
 </div>
 <div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
 <p><b>Placing your fleet</b></p>
-<p>1️⃣ Tap <b>🚀 Your ships</b> to slide the ship list open or closed, then tap a ship (it lights up gold).</p>
-<p>2️⃣ Tap a tile on <b>your board (top)</b> — or just drag the boat — to preview it there. Green ✅ = it fits, red ✖ = it doesn't. Boats always show at full length, even overlapping another ship or hanging off the edge.</p>
-<p>3️⃣ Pick <b>↔️ Sideways / ↕️ Up-down</b> at the top, tap the boat to rotate, or use the ◀▲▼▶ arrows under your board for fine moves. Happy? Tap <b>✅ Accept placement</b> — it disappears once you approve and the next ship is picked for you. ↩️ Undo takes back the last placement.</p>
-<p>4️⃣ Faster: <b>tap and hold</b> a ship, drag it where you want (the boat centres under your finger), and release to place it. 🎲 <b>Random</b> places the whole fleet; 🧹 <b>Clear</b> starts placement over.</p>
-<p>5️⃣ Accept each ship and the next one starts automatically. After the last ship, <b>✅ Accept placement</b> is replaced by the big ⚔️ <b>Start Game</b> button in the same spot under your board — tap it!</p>
+<p>1️⃣ Tap a tile to preview. Green = fits, red = doesn't.</p>
+<p>2️⃣ Tap the ship to rotate, arrows to nudge, then <b>✅ Accept</b>. Next ship starts itself.</p>
+<p>3️⃣ Or hold-drag and release to place. 🎲 Random · 🧹 Clear · ↩️ Undo.</p>
+<p>After the last ship, ⚔️ <b>Start Game</b> replaces Accept — tap it!</p>
 <p>▦ <b>Board size</b> (home screen): ⚡ 8×8 Quick (4 ships), ⭐ 10×10 Classic (5 ships), 🌊 12×12 Big (6 ships, incl. a 6-long flagship). Friend games use the room host's board size automatically.</p>
 <p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 hit, 💦 big splash + ripple on every miss, 🔥 sunk! Your fleet is a futuristic popcorn armada; theirs is candy-tech. First to sink the whole fleet wins.</p>
 <p>📐 Screen size menu + slider above your board fits both boards to your screen width/height (saved) — that's how big it looks on screen; ▦ grid size (8/10/12) is picked on the home screen. Friend games: your fleet stays hidden on your phone — only shots are sent.</p>
@@ -239,7 +238,7 @@ footer a{color:var(--cyan)}
 <div class="seg" role="group" aria-label="Ship direction"><button type="button" id="orientH">↔️ Sideways</button><button type="button" id="orientV">↕️ Up-down</button></div>
 <div class="slidedrop" id="stepsDrop">
 <button type="button" id="stepsToggle" aria-expanded="false" aria-controls="stepsPanel"><span>ℹ️ Placement steps</span><span class="chev" aria-hidden="true">▾</span></button>
-<div class="slidepanel" id="stepsPanel"><div class="slidepanel-inner"><p class="steps">1️⃣ Tap a tile to preview &nbsp;→&nbsp; 2️⃣ Tap the ship again to rotate ↔️/↕️ &nbsp;→&nbsp; 3️⃣ ✅ Accept placement under your board — next ship starts automatically; after the last ship it becomes ⚔️ Start Game<br><span class="muted">Or tap-hold, drag (boat centres under your finger), and release to place.</span></p></div></div>
+<div class="slidepanel" id="stepsPanel"><div class="slidepanel-inner"><p class="steps">1️⃣ Tap tile &nbsp;→&nbsp; 2️⃣ Tap ship to rotate &nbsp;→&nbsp; 3️⃣ ✅ Accept. Last ship → ⚔️ Start Game.<br><span class="muted">Or hold-drag, release to place.</span></p></div></div>
 </div>
 <div class="fleetdrop open" id="fleetDrop">
 <button type="button" id="fleetToggle" aria-expanded="true" aria-controls="fleetPanel"><span id="fleetToggleLabel">🚀 Your ships</span><span id="fleetChevron" aria-hidden="true">▾</span></button>
@@ -276,14 +275,14 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
 <a class="btn small gold" href="mailto:gregorykarras7@gmail.com?subject=PopMash%20game%20suggestion&body=Game%20I%27d%20love%20to%20play%20on%20PopMash%3A%0A%0A">💡 Suggest a Game</a>
-<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.1.9%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
+<a class="btn small ghost" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Battleship%20v1.2.0%5D%20Support%20%26%20Feedback">💬 Support &amp; Feedback</a>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.9</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.0</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.9';
+var APP_VERSION='v1.2.0';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
