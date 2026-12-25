@@ -29,3 +29,5 @@ Live: https://popmashbattleship.pages.dev/
 📧 Support/suggest email updated to popmashgames@gmail.com (v1.3.2).
 
 **v1.3.6:** 🔊 Narrate button in How to Play / Rules (and the welcome slides) — tap to hear the rules read aloud, tap again to stop.
+
+**v1.4.4:** 🏆 After you win, the game asks if you want to save your score to the leaderboard — tap Yes, fill in your username (prefilled if you've saved before), and your score shows up on the board. No thanks = nothing is published.
