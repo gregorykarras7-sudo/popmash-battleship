@@ -17,3 +17,5 @@ Live: https://popmashbattleship.pages.dev/
 🏆 Community Leaderboard trophy (v1.2.9): everyone except #1 now shows a 🏆 after their username; #1 keeps the 👑.
 🖼️ Thumbnail safe margins (v1.3.0): hub thumbnail/icon and OG poster rebuilt with the full poster inset ~8% on a blurred navy background, so rounded corners/platform crops no longer cut off the title or ships.
 📧 Support/suggest email updated to popmashgames@gmail.com (v1.3.2).
+
+**v1.3.6:** 🔊 Narrate button in How to Play / Rules (and the welcome slides) — tap to hear the rules read aloud, tap again to stop.
