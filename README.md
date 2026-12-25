@@ -1,5 +1,6 @@
-# PopMash Battleship v1.4.1
+# PopMash Battleship v1.4.2
 
+**v1.4.2:** 🧭 **Coordinates toggle** — letters across the top (A–H/A–J/A–L) and numbers down the side (1–8/1–10/1–12) on both boards, like the real Battleship game. Toggle on the home screen and above your board, default ON, saved on this device; each square is also labelled (e.g. B5) for hover/screen readers.
 
 **v1.4.1:** 🔊 **Narrator learns How to Play + Rules** — tapping Narrate on the welcome now speaks How to Play, Rules and Good to Know in full (not just the slide on screen); flipping slides no longer stops it, a stuck/silent utterance is skipped after ~8s so narration keeps going, and poor network voices fall back to the device default voice.
 

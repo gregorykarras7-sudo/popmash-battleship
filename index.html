@@ -53,6 +53,14 @@ select{font:inherit;font-weight:800;padding:10px 14px;border-radius:999px;border
 .ships .btn.sel{outline:3px solid #fff;transform:scale(1.06)}
 .boardbox h3{text-align:center;margin-bottom:8px}
 .grid{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));grid-template-rows:repeat(var(--n,10),minmax(0,1fr));gap:2px;width:100%;aspect-ratio:1/1}
+/* Coordinates: letters across the top (x), numbers down the side (y), like the real game */
+.coordwrap{display:block}
+.coordwrap.coords{display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:20px auto;column-gap:2px;row-gap:2px}
+.coord-top,.coord-left,.coord-corner{display:none}
+.coordwrap.coords .coord-top{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:2px}
+.coordwrap.coords .coord-left{display:grid;grid-template-rows:repeat(var(--n,10),minmax(0,1fr));gap:2px}
+.coordwrap.coords .coord-corner{display:block}
+.coord-lab{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:var(--gold);line-height:1;user-select:none}
 .gridbox{background:rgba(255,210,60,.12);border:2px solid var(--gold);border-radius:16px;padding:12px;margin:12px auto;max-width:460px}
 .gridbox label{font-weight:900;color:var(--gold);font-size:18px}
 .gridbox select{font-size:18px;margin-top:6px;max-width:100%}
@@ -235,6 +243,7 @@ footer a{color:var(--cyan)}
 <button class="btn small gold" type="button" data-master-sound-btn aria-pressed="true">🔊 Sound: ON</button><button class="btn small ghost" type="button" data-music-btn>🎵 Music: ON</button><button class="btn small ghost" type="button" data-music-track-btn>⏭️ Switch track</button>
 <button class="btn small ghost" id="soundBtn">🔊 Effects: ON</button>
 <button class="btn small ghost" id="helpBtn">❓ How to play</button>
+<button class="btn small gold" type="button" data-coord-btn aria-pressed="true">🧭 Coordinates: ON</button>
 </div>
 <div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
 <p><b>Placing your fleet</b></p>
@@ -244,6 +253,7 @@ footer a{color:var(--cyan)}
 <p>4️⃣ After the last ship, tap ⚔️ <b>Start Game</b>!</p>
 <p>▦ <b>Board size</b> (home screen): ⚡ 8×8 Quick (4 ships), ⭐ 10×10 Classic (5 ships), 🌊 12×12 Big (6 ships, incl. a 6-long flagship). Friend games use the room host's board size automatically.</p>
 <p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 big HIT popup on every hit, 🔥 big SUNK popup when a ship goes down, 💦 splash on a miss! Your fleet is a futuristic popcorn armada; theirs is candy-tech. First to sink the whole fleet wins.</p>
+<p>🧭 <b>Coordinates</b> toggle (home screen + above your board): letters across the top, numbers down the side — A1 top-left, like the real game. Saved on this device.</p>
 <p>📐 Screen size menu + slider above your board fits both boards to your screen width/height (saved) — that's how big it looks on screen; ▦ grid size (8/10/12) is picked on the home screen. Friend games: your fleet stays hidden on your phone — only shots are sent. 🔗 Create room &amp; share link opens your share sheet automatically; 📨 Share friend link in-game re-sends it.</p>
 </div>
 </section>
@@ -281,10 +291,11 @@ footer a{color:var(--cyan)}
 <option value="medium">Medium</option><option value="large">Large</option><option value="custom">Custom slider</option></select></div>
 <div class="row" style="margin:2px 0 8px"><span class="muted">➖</span><input type="range" id="sizeRange" min="24" max="60" step="2" aria-label="Board screen size"><span class="muted">➕ <b id="sizePct"></b></span></div>
 </div></div></div>
+<div class="row" style="margin:8px 0 2px"><button class="btn small gold" type="button" data-coord-btn aria-pressed="true">🧭 Coordinates: ON</button></div>
 <div class="boards">
-<div class="boardbox"><h3>🍿 Your popcorn fleet</h3><div class="grid" id="myGrid"></div><div class="hidden" id="acceptRow" style="margin-top:8px"><div class="row"><button class="btn big ghost" id="rotateBtn2">🔄 Rotate</button><button class="btn big gold" id="acceptBtn" disabled>✅ Accept placement</button></div>
+<div class="boardbox"><h3>🍿 Your popcorn fleet</h3><div class="coordwrap" id="myCoordWrap"><div class="coord-corner"></div><div class="coord-top" id="myCoordTop" aria-hidden="true"></div><div class="coord-left" id="myCoordLeft" aria-hidden="true"></div><div class="grid" id="myGrid"></div></div><div class="hidden" id="acceptRow" style="margin-top:8px"><div class="row"><button class="btn big ghost" id="rotateBtn2">🔄 Rotate</button><button class="btn big gold" id="acceptBtn" disabled>✅ Accept placement</button></div>
 <div class="nudge"><button class="btn small ghost" data-nudge="0,-1" aria-label="Move left">◀</button><button class="btn small ghost" data-nudge="-1,0" aria-label="Move up">▲</button><button class="btn small ghost" data-nudge="1,0" aria-label="Move down">▼</button><button class="btn small ghost" data-nudge="0,1" aria-label="Move right">▶</button></div></div><div class="hidden" id="startRow" style="margin-top:8px"><div class="row"><button class="btn big gold" id="startBtn" disabled>⚔️ Start Game</button></div></div></div>
-<div class="boardbox"><h3 id="enemyTitle">🍬 Candy fleet — tap to fire!</h3><div class="grid" id="enemyGrid"></div></div>
+<div class="boardbox"><h3 id="enemyTitle">🍬 Candy fleet — tap to fire!</h3><div class="coordwrap" id="enemyCoordWrap"><div class="coord-corner"></div><div class="coord-top" id="enemyCoordTop" aria-hidden="true"></div><div class="coord-left" id="enemyCoordLeft" aria-hidden="true"></div><div class="grid" id="enemyGrid"></div></div></div>
 </div>
 <div class="card center"><div class="row">
 <button class="btn small ghost" id="homeBtn" type="button">🚪 Exit to Main Menu</button>
@@ -299,12 +310,12 @@ footer a{color:var(--cyan)}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.1</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.2</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.4.1';
+var APP_VERSION='v1.4.2';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
@@ -329,6 +340,17 @@ function applySize(){$('game').style.setProperty('--board-dvh',boardDvh+'dvh');
 var soundOn=localStorage.getItem('popmash_battleship_sound')!=='off';
 var fleetOpen=localStorage.getItem('popmash_battleship_fleet_open')!=='closed';
 function applyFleetOpen(){$('fleetDrop').classList.toggle('open',fleetOpen);$('fleetToggle').setAttribute('aria-expanded',fleetOpen?'true':'false');}
+var coordsOn=localStorage.getItem('popmash_battleship_coords')!=='off';
+function coordName(i){var p=rc(i);return 'ABCDEFGHIJKL'.charAt(p[1])+(p[0]+1);}
+function paintCoords(){['my','enemy'].forEach(function(k){var wrap=$(k+'CoordWrap');if(!wrap)return;
+ wrap.classList.toggle('coords',coordsOn);wrap.style.setProperty('--n',N());
+ var top=$(k+'CoordTop'),left=$(k+'CoordLeft');top.innerHTML='';left.innerHTML='';
+ for(var c=0;c<N();c++){var sp=document.createElement('span');sp.className='coord-lab';sp.textContent='ABCDEFGHIJKL'.charAt(c);top.appendChild(sp);}
+ for(var r=0;r<N();r++){var sp2=document.createElement('span');sp2.className='coord-lab';sp2.textContent=String(r+1);left.appendChild(sp2);}});
+ document.querySelectorAll('[data-coord-btn]').forEach(function(b){var t='🧭 Coordinates: '+(coordsOn?'ON':'OFF');
+  if(b.textContent!==t)b.textContent=t;
+  var pr=coordsOn?'true':'false';if(b.getAttribute('aria-pressed')!==pr)b.setAttribute('aria-pressed',pr);
+  b.classList.toggle('gold',coordsOn);b.classList.toggle('ghost',!coordsOn);});}
 function idx(r,c){return r*N()+c} function rc(i){return[Math.floor(i/N()),i%N()]}
 function emptyShips(){return SHIPS().map(function(){return{cells:[],hits:0}})}
 function newGame(mode,grid){G={grid:String(grid||gridPref),mode:mode,phase:'place',myShips:emptyShips(),myShots:{},foeShots:{},turn:'me',aiShips:null,aiMem:{targets:[]},room:null,role:null,foeName:'Candy fleet',ready:false,foeReady:false,seq:0,foeSunk:0,lbId:'bs'+Date.now()+Math.random().toString(36).slice(2,8)};selShip=0;horiz=true;preview=null;previewOk=false;previewAnchor=null;lastFx=null;placeHistory=[];hitPopQueue=[];hitPopActive=false;clearTimeout(hitPopTimer);var hp=$('hitPop');if(hp)hp.classList.remove('show','sunk');endPopKey='';endDismissedKey='';save();showGame();render();autoStartNextShip();}
@@ -398,7 +420,7 @@ function previewHullFor(coord){var sp=hullSpan([],-1,previewOk?SHIPS()[selShip].
 function appendPreviewHulls(getCell){previewCoords().forEach(function(coord){
  var r=Math.max(0,Math.min(N()-1,coord.r)),c=Math.max(0,Math.min(N()-1,coord.c)),cell=getCell(idx(r,c));
  if(cell)cell.appendChild(previewHullFor(coord));});}
-function cellEl(board,i){var d=document.createElement('div');d.className='cell';d.dataset.i=i;
+function cellEl(board,i){var d=document.createElement('div');d.className='cell';d.dataset.i=i;d.title=coordName(i);d.setAttribute('aria-label',coordName(i));
  if(board==='me'){var s=shipAt(G.myShips,i),shot=G.foeShots[i];
   if(s>=0){d.classList.add('ship');d.appendChild(hullSpan(G.myShips[s].cells,i,SHIPS()[s].icon,shot==='hit'||shot==='sunk'?'damaged':''));if(G.myShips[s].hits>=SHIPS()[s].len)d.classList.add('sunk');}
   if(shot==='hit'||shot==='sunk'){var m=document.createElement('span');m.style.cssText='position:relative;z-index:3';m.textContent='💥';d.appendChild(m);d.classList.add('hit');}else if(shot==='miss'){d.classList.add('miss');d.textContent='💦';}
@@ -416,7 +438,7 @@ function cellEl(board,i){var d=document.createElement('div');d.className='cell';
  if(lastFx&&lastFx.board===board&&lastFx.i===i)d.classList.add('fx-'+lastFx.type);
  return d;}
 function render(){if(!G)return;var mg=$('myGrid'),eg=$('enemyGrid');mg.innerHTML='';eg.innerHTML='';
- mg.style.setProperty('--n',N());eg.style.setProperty('--n',N());$('gridBadge').textContent='▦ '+VARIANTS[String(N())].label;
+ mg.style.setProperty('--n',N());eg.style.setProperty('--n',N());paintCoords();$('gridBadge').textContent='▦ '+VARIANTS[String(N())].label;
  for(var i=0;i<N()*N();i++){mg.appendChild(cellEl('me',i));eg.appendChild(cellEl('foe',i));}
  if(preview)appendPreviewHulls(function(i){return mg.children[i];});
  var tray=$('shipTray');tray.innerHTML='';
@@ -708,7 +730,8 @@ function syncGridSel(){$('gridSel').value=gridPref;
  $('gridInfo').textContent=v.label+': '+v.ships.map(function(s){return s.icon+' '+s.len}).join(' · ')+' — saved for next time.';
  $('homeBlurb').textContent='Place '+v.ships.length+' ships on a '+gridPref+'×'+gridPref+' board, then take turns firing. First to sink the whole fleet wins.';}
 $('gridSel').onchange=function(){gridPref=this.value;localStorage.setItem('popmash_battleship_grid',gridPref);syncGridSel();sfx('tap');};
-syncGridSel();
+document.querySelectorAll('[data-coord-btn]').forEach(function(b){b.onclick=function(){coordsOn=!coordsOn;localStorage.setItem('popmash_battleship_coords',coordsOn?'on':'off');paintCoords();sfx('tap');};});
+syncGridSel();paintCoords();
 applySize();showHome();
 </script>
 <script>window.goatcounter={path:'/popmashbattleship/'};</script>
@@ -977,7 +1000,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.4.1 -->
+<!-- PopMash Support & Suggest popup v1.4.2 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1005,7 +1028,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Battleship', VER='v1.4.1', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Battleship', VER='v1.4.2', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1143,7 +1166,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-battleship", "name": "PopMash Battleship", "slides": [["👋 Welcome to PopMash Battleship", ["Popcorn fleet vs candy fleet.", "Play the computer or invite a friend."]], ["🎮 How to Play", ["Tap a tile to place each ship. Tap the ship to rotate it.", "Accept each ship, then tap Start Game.", "On your turn, tap a square on their board to fire."]], ["📖 Rules", ["💥 HIT popup · 🔥 SUNK popup · 💦 Miss.", "Sink every enemy ship to win.", "Your fleet stays on your phone — only shots are sent."]], ["⭐ Good to Know", ["Pick Quick, Classic or Big board.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-battleship", "name": "PopMash Battleship", "slides": [["👋 Welcome to PopMash Battleship", ["Popcorn fleet vs candy fleet.", "Play the computer or invite a friend."]], ["🎮 How to Play", ["Tap a tile to place each ship. Tap the ship to rotate it.", "Accept each ship, then tap Start Game.", "On your turn, tap a square on their board to fire."]], ["📖 Rules", ["💥 HIT popup · 🔥 SUNK popup · 💦 Miss.", "Sink every enemy ship to win.", "Your fleet stays on your phone — only shots are sent."]], ["⭐ Good to Know", ["Pick Quick, Classic or Big board.", "🧭 Coordinates toggle: letters across the top, numbers down the side.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
