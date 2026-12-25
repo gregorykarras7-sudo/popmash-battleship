@@ -1,6 +1,7 @@
-# PopMash Battleship v1.3.7
+# PopMash Battleship v1.3.8
 
 
+**v1.3.8:** 💥 Big centre-screen HIT popup animation on every hit and 🔥 SUNK popup (with ship name) on every sink — your shots and theirs, vs computer and friend rooms; popups queue so none is skipped and never block taps. 🏆 Big animated end-of-game announcement popup (YOU WIN / YOU LOSE, winner + loser, Play again / See board) after the final sunk popup.
 **v1.3.7:** 🔗 Create room & share link button — creating a friend room automatically opens the share sheet with the invite link (copies the link if sharing is unavailable); 📨 Share friend link button stays in-game for the host to re-send it.
 **v1.3.5:** ❤️ Donate button at the bottom — popmashgames@gmail.com, with a thank-you message: it helps keep these games free and supports local families in the developer's area.
 **v1.3.4:** 💬 Support & Feedback + 💡 Suggest a Game popups fixed — real buttons (not mail links), direct tap handling, centred form that always shows; Send auto-emails popmashgames@gmail.com with thank-you.
