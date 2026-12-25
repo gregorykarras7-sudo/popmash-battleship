@@ -1,6 +1,7 @@
-# PopMash Battleship v1.3.2
+# PopMash Battleship v1.3.5
 
 
+**v1.3.5:** ❤️ Donate button at the bottom — popmashgames@gmail.com, with a thank-you message: it helps keep these games free and supports local families in the developer's area.
 **v1.3.4:** 💬 Support & Feedback + 💡 Suggest a Game popups fixed — real buttons (not mail links), direct tap handling, centred form that always shows; Send auto-emails popmashgames@gmail.com with thank-you.
 **v1.3.4:** 👋 Welcome slides — Welcome, How to Play and Rules, with Skip.
 
