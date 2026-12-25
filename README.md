@@ -1,5 +1,7 @@
-# PopMash Battleship v1.3.8
+# PopMash Battleship v1.3.9
 
+
+**v1.3.9:** 🔊 **Sound: ON/OFF master toggle** on the home screen — controls music + sound effects together (overrides the separate 🎵 Music / 🔊 Effects toggles, which keep their own settings), saved on this device, default ON at a comfortable volume (music/effects turned down — was loud). 🗣️ **Narrate fixed for Android phones** — tapping 🔊 Narrate in How to play / Welcome now speaks reliably (no cancel-before-speak, on-device voice preferred, shorter chunks, tap again to stop); Narrate speaks on tap even when master Sound is OFF.
 
 **v1.3.8:** 💥 Big centre-screen HIT popup animation on every hit and 🔥 SUNK popup (with ship name) on every sink — your shots and theirs, vs computer and friend rooms; popups queue so none is skipped and never block taps. 🏆 Big animated end-of-game announcement popup (YOU WIN / YOU LOSE, winner + loser, Play again / See board) after the final sunk popup.
 **v1.3.7:** 🔗 Create room & share link button — creating a friend room automatically opens the share sheet with the invite link (copies the link if sharing is unavailable); 📨 Share friend link button stays in-game for the host to re-send it.
