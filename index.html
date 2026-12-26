@@ -211,8 +211,8 @@ footer a{color:var(--cyan)}
 .hitpop-icon{font-size:clamp(30px,9vw,44px);line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
 .hitpop-text{font-size:clamp(22px,6.5vw,34px);font-weight:1000;letter-spacing:.5px;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .hitpop-sub{font-size:clamp(13px,4vw,17px);font-weight:900;margin-top:2px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
-#hitPop.show .hitpop-card{animation:hitPopIn .9s cubic-bezier(.2,1.7,.35,1) forwards}
-#hitPop.show.sunk .hitpop-card{animation-duration:1.25s}
+#hitPop.show .hitpop-card{animation:hitPopIn 1.2s cubic-bezier(.2,1.7,.35,1) forwards}
+#hitPop.show.sunk .hitpop-card{animation-duration:1.6s}
 @keyframes hitPopIn{0%{transform:scale(.25) rotate(-8deg);opacity:0}28%{transform:scale(1.14) rotate(3deg);opacity:1}45%{transform:scale(.96) rotate(-1deg)}62%{transform:scale(1.04);opacity:1}82%{transform:scale(1);opacity:1}100%{transform:scale(1.08) translateY(-14px);opacity:0}}
 /* Big end-of-game announcement popup */
 #endBanner{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9997;width:min(94vw,560px);margin:0;padding:30px 22px;border:4px solid gold!important;border-radius:30px;background:radial-gradient(circle at 50% 0,rgba(255,210,60,.35),transparent 55%),linear-gradient(180deg,#34265f,#171238)!important;box-shadow:0 24px 80px rgba(0,0,0,.75),0 0 54px rgba(255,210,60,.55)}
@@ -312,12 +312,12 @@ footer a{color:var(--cyan)}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.6</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.7</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.4.6';
+var APP_VERSION='v1.4.7';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
@@ -401,7 +401,7 @@ function pumpHitPop(){if(hitPopActive||!hitPopQueue.length)return;
  if(item.type==='sunk')pop.classList.add('sunk');
  pop.classList.add('show');
  clearTimeout(hitPopTimer);
- hitPopTimer=setTimeout(function(){pop.classList.remove('show','sunk','foe','mine');hitPopActive=false;pumpHitPop();paintEndBanner();},item.type==='sunk'?1250:900);}
+ hitPopTimer=setTimeout(function(){pop.classList.remove('show','sunk','foe','mine');hitPopActive=false;pumpHitPop();paintEndBanner();},item.type==='sunk'?1600:1200);}
 function showTileFx(board,i,type,label,sub){lastFx={board:board,i:i,type:type,id:Date.now()+'-'+Math.random()};
  if(type==='hit'||type==='sunk'){
   queueHitPop(type,label||(type==='sunk'?'SUNK!':(board==='me'?'THEY HIT YOU!':'HIT!')),sub||'',board);}
@@ -1063,7 +1063,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.4.6 -->
+<!-- PopMash Support & Suggest popup v1.4.7 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1091,7 +1091,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Battleship', VER='v1.4.6', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Battleship', VER='v1.4.7', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
