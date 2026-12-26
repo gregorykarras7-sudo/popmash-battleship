@@ -201,14 +201,16 @@ footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}
 footer a{color:var(--cyan)}
 .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
 
-/* Big centre popup for every hit / sunk */
-#hitPop{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;padding:20px}
+/* Small centre bubble for every hit / sunk — green = you hit them, red = they hit you */
+#hitPop{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;padding:16px}
 #hitPop.show{opacity:1}
-.hitpop-card{text-align:center;padding:22px 34px;border-radius:28px;border:4px solid #fff;background:radial-gradient(circle at 50% 0,rgba(255,210,60,.95),rgba(255,90,40,.96) 55%,rgba(194,24,7,.97));box-shadow:0 18px 60px rgba(0,0,0,.65),0 0 44px rgba(255,120,40,.85);color:#fff;max-width:92vw}
-#hitPop.sunk .hitpop-card{background:radial-gradient(circle at 50% 0,rgba(255,240,170,.98),rgba(255,150,20,.97) 45%,rgba(122,13,46,.98));box-shadow:0 18px 70px rgba(0,0,0,.7),0 0 60px rgba(255,180,40,.95)}
-.hitpop-icon{font-size:clamp(56px,16vw,96px);line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
-.hitpop-text{font-size:clamp(38px,11vw,68px);font-weight:1000;letter-spacing:1px;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.35)}
-.hitpop-sub{font-size:clamp(17px,5vw,24px);font-weight:900;margin-top:4px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.hitpop-card{text-align:center;padding:10px 20px 12px;border-radius:22px;border:3px solid #fff;background:radial-gradient(circle at 50% 0,rgba(190,255,190,.96),rgba(34,197,94,.96) 55%,rgba(21,128,61,.97));box-shadow:0 12px 36px rgba(0,0,0,.6),0 0 30px rgba(34,197,94,.8);color:#fff;max-width:min(78vw,340px)}
+#hitPop.foe .hitpop-card{background:radial-gradient(circle at 50% 0,rgba(255,190,190,.96),rgba(239,68,68,.96) 55%,rgba(153,27,27,.97));box-shadow:0 12px 36px rgba(0,0,0,.6),0 0 30px rgba(239,68,68,.85)}
+#hitPop.sunk .hitpop-card{background:radial-gradient(circle at 50% 0,rgba(220,255,190,.98),rgba(74,222,128,.97) 45%,rgba(22,101,52,.98));box-shadow:0 12px 40px rgba(0,0,0,.65),0 0 38px rgba(74,222,128,.9)}
+#hitPop.foe.sunk .hitpop-card{background:radial-gradient(circle at 50% 0,rgba(255,210,170,.98),rgba(249,115,22,.97) 45%,rgba(127,29,29,.98));box-shadow:0 12px 40px rgba(0,0,0,.65),0 0 38px rgba(249,115,22,.9)}
+.hitpop-icon{font-size:clamp(30px,9vw,44px);line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.hitpop-text{font-size:clamp(22px,6.5vw,34px);font-weight:1000;letter-spacing:.5px;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.hitpop-sub{font-size:clamp(13px,4vw,17px);font-weight:900;margin-top:2px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 #hitPop.show .hitpop-card{animation:hitPopIn .9s cubic-bezier(.2,1.7,.35,1) forwards}
 #hitPop.show.sunk .hitpop-card{animation-duration:1.25s}
 @keyframes hitPopIn{0%{transform:scale(.25) rotate(-8deg);opacity:0}28%{transform:scale(1.14) rotate(3deg);opacity:1}45%{transform:scale(.96) rotate(-1deg)}62%{transform:scale(1.04);opacity:1}82%{transform:scale(1);opacity:1}100%{transform:scale(1.08) translateY(-14px);opacity:0}}
@@ -252,7 +254,7 @@ footer a{color:var(--cyan)}
 <p>Or hold-drag and release to place. 🎲 Random · 🧹 Clear · ↩️ Undo.</p>
 <p>4️⃣ After the last ship, tap ⚔️ <b>Start Game</b>!</p>
 <p>▦ <b>Board size</b> (home screen): ⚡ 8×8 Quick (4 ships), ⭐ 10×10 Classic (5 ships), 🌊 12×12 Big (6 ships, incl. a 6-long flagship). Friend games use the room host's board size automatically.</p>
-<p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 big HIT popup on every hit, 🔥 big SUNK popup when a ship goes down, 💦 splash on a miss! Your fleet is a futuristic popcorn armada; theirs is candy-tech. First to sink the whole fleet wins.</p>
+<p><b>Battle</b>: your board is on top, enemy underneath. Tap the enemy board to fire — 💥 green HIT bubble when you hit them, red bubble when they hit you, 🔥 SUNK bubble when a ship goes down, 💦 splash on a miss! Your fleet is a futuristic popcorn armada; theirs is candy-tech. First to sink the whole fleet wins.</p>
 <p>🧭 <b>Coordinates</b> toggle (home screen + above your board): letters across the top, numbers down the side — A1 top-left, like the real game. Saved on this device.</p>
 <p>📐 Screen size menu + slider above your board fits both boards to your screen width/height (saved) — that's how big it looks on screen; ▦ grid size (8/10/12) is picked on the home screen. Friend games: your fleet stays hidden on your phone — only shots are sent. 🔗 Create room &amp; share link opens your share sheet automatically; 📨 Share friend link in-game re-sends it.</p>
 </div>
@@ -310,12 +312,12 @@ footer a{color:var(--cyan)}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.5</span></p>
+<p style="margin-top:10px">PopMash Battleship · a <a href="https://popmash.pages.dev/?src=popmashbattleship">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.6</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.4.5';
+var APP_VERSION='v1.4.6';
 var $=function(id){return document.getElementById(id)};
 var VARIANTS={
  '8':{label:'8×8 Quick',ships:[{name:'Star Battleship',icon:'🚀',len:4},{name:'Ion Cruiser',icon:'🛸',len:3},{name:'Deep Sub',icon:'🛰️',len:3},{name:'Pulse Destroyer',icon:'⚡',len:2}]},
@@ -353,7 +355,7 @@ function paintCoords(){['my','enemy'].forEach(function(k){var wrap=$(k+'CoordWra
   b.classList.toggle('gold',coordsOn);b.classList.toggle('ghost',!coordsOn);});}
 function idx(r,c){return r*N()+c} function rc(i){return[Math.floor(i/N()),i%N()]}
 function emptyShips(){return SHIPS().map(function(){return{cells:[],hits:0}})}
-function newGame(mode,grid){G={grid:String(grid||gridPref),mode:mode,phase:'place',myShips:emptyShips(),myShots:{},foeShots:{},turn:'me',aiShips:null,aiMem:{targets:[]},room:null,role:null,foeName:'Candy fleet',ready:false,foeReady:false,seq:0,foeSunk:0,lbId:'bs'+Date.now()+Math.random().toString(36).slice(2,8)};selShip=0;horiz=true;preview=null;previewOk=false;previewAnchor=null;lastFx=null;placeHistory=[];hitPopQueue=[];hitPopActive=false;clearTimeout(hitPopTimer);var hp=$('hitPop');if(hp)hp.classList.remove('show','sunk');endPopKey='';endDismissedKey='';save();showGame();render();autoStartNextShip();}
+function newGame(mode,grid){G={grid:String(grid||gridPref),mode:mode,phase:'place',myShips:emptyShips(),myShots:{},foeShots:{},turn:'me',aiShips:null,aiMem:{targets:[]},room:null,role:null,foeName:'Candy fleet',ready:false,foeReady:false,seq:0,foeSunk:0,lbId:'bs'+Date.now()+Math.random().toString(36).slice(2,8)};selShip=0;horiz=true;preview=null;previewOk=false;previewAnchor=null;lastFx=null;placeHistory=[];hitPopQueue=[];hitPopActive=false;clearTimeout(hitPopTimer);var hp=$('hitPop');if(hp)hp.classList.remove('show','sunk','foe','mine');endPopKey='';endDismissedKey='';save();showGame();render();autoStartNextShip();}
 function save(){try{if(G)localStorage.setItem(SAVE,JSON.stringify(G));}catch(e){}}
 function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.myShips){if(!VARIANTS[String(s.grid)])s.grid='10';if(s.myShips.length!==VARIANTS[String(s.grid)].ships.length)return null;return s;}}catch(e){}return null;}
 function showGame(){$('home').classList.add('hidden');$('game').classList.remove('hidden');document.body.classList.add('ingame');}
@@ -386,7 +388,7 @@ var actx=null;
 function beep(f,d,type,g){if(!soundOn||(window.PMMasterSound&&!PMMasterSound.isOn()))return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),gn=actx.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime((g||.12)*0.65,actx.currentTime);gn.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(d||.15));o.connect(gn);gn.connect(actx.destination);o.start();o.stop(actx.currentTime+(d||.15));}catch(e){}}
 function sfx(k){if(k==='hit'){beep(160,.25,'sawtooth',.18);beep(80,.3,'square',.12);}else if(k==='miss')beep(520,.18,'sine',.08);else if(k==='sunk'){[392,330,262,196].forEach(function(f,i){setTimeout(function(){beep(f,.25,'triangle',.15)},i*140)});}else if(k==='place')beep(660,.1,'triangle',.1);else if(k==='win'){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,.3,'triangle',.15)},i*160)});}else beep(440,.08,'sine',.06);if(navigator.vibrate&&k==='hit')navigator.vibrate(60);}
 var hitPopQueue=[],hitPopActive=false,hitPopTimer=null;
-function queueHitPop(type,label,sub){hitPopQueue.push({type:type,label:label,sub:sub||''});pumpHitPop();}
+function queueHitPop(type,label,sub,board){hitPopQueue.push({type:type,label:label,sub:sub||'',board:board||'foe'});pumpHitPop();}
 function pumpHitPop(){if(hitPopActive||!hitPopQueue.length)return;
  var item=hitPopQueue.shift(),pop=$('hitPop');if(!pop)return;
  hitPopActive=true;
@@ -394,14 +396,15 @@ function pumpHitPop(){if(hitPopActive||!hitPopQueue.length)return;
  $('hitPopText').textContent=item.label;
  $('hitPopSub').textContent=item.sub;
  $('hitPopSub').style.display=item.sub?'':'none';
- pop.classList.remove('show','sunk');void pop.offsetWidth;
+ pop.classList.remove('show','sunk','foe','mine');void pop.offsetWidth;
+ pop.classList.add(item.board==='me'?'foe':'mine');
  if(item.type==='sunk')pop.classList.add('sunk');
  pop.classList.add('show');
  clearTimeout(hitPopTimer);
- hitPopTimer=setTimeout(function(){pop.classList.remove('show','sunk');hitPopActive=false;pumpHitPop();paintEndBanner();},item.type==='sunk'?1250:900);}
+ hitPopTimer=setTimeout(function(){pop.classList.remove('show','sunk','foe','mine');hitPopActive=false;pumpHitPop();paintEndBanner();},item.type==='sunk'?1250:900);}
 function showTileFx(board,i,type,label,sub){lastFx={board:board,i:i,type:type,id:Date.now()+'-'+Math.random()};
  if(type==='hit'||type==='sunk'){
-  queueHitPop(type,label||(type==='sunk'?'SUNK!':(board==='me'?'THEY HIT YOU!':'HIT!')),sub||'');}
+  queueHitPop(type,label||(type==='sunk'?'SUNK!':(board==='me'?'THEY HIT YOU!':'HIT!')),sub||'',board);}
  clearTimeout(fxTimer);fxTimer=setTimeout(function(){lastFx=null;
   document.querySelectorAll('.fx-hit,.fx-miss,.fx-sunk').forEach(function(el){el.classList.remove('fx-hit','fx-miss','fx-sunk');});},1100);}
 function hullSpan(cells,i,icon,extra,opts){opts=opts||{};var len=opts.len||cells.length,pos=(opts.pos!==undefined?opts.pos:cells.indexOf(i)),h=opts.h!==undefined?opts.h:(cells.length<2||rc(cells[0])[0]===rc(cells[1])[0]);
@@ -1060,7 +1063,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.4.5 -->
+<!-- PopMash Support & Suggest popup v1.4.6 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1088,7 +1091,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Battleship', VER='v1.4.5', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Battleship', VER='v1.4.6', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
