@@ -1,5 +1,5 @@
-const CACHE="popmashbattleship-v1.5.3";
-const ASSETS=["./","./index.html","./manifest.json","./icon.svg"];
+const CACHE="popmashbattleship-v1.5.4";
+const ASSETS=["./","./index.html","./manifest.json","./vr/","./vr/index.html","./icon.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(u=>c.add(new Request(u,{cache:"reload"}))))).then(()=>self.skipWaiting()));
 });
