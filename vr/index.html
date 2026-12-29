@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PopMash Battleship VR</title>
+<meta name="description" content="Play PopMash Battleship in immersive VR — point your controller at the candy fleet and fire.">
+<link rel="icon" href="../icon.svg">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#070826;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+canvas{display:block}
+#ui{position:fixed;inset:auto 0 0 0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;background:linear-gradient(transparent,rgba(4,4,24,.92) 35%);z-index:5;text-align:center}
+h1{margin:0;font-size:26px}h1 span{color:#f472b6}
+#status{font-size:15px;color:#cbd5e1;min-height:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button,a.btn{border:2px solid #38bdf8;background:#075985;color:#fff;font-weight:800;font-size:16px;padding:12px 22px;border-radius:999px;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.45}
+button.alt,a.alt{background:#17172a;border-color:#facc15;color:#fff8ec}
+.small{font-size:12px;color:#94a3b8}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<div id="ui">
+<h1>🍿 PopMash <span>Battleship</span> VR</h1>
+<div id="status">Loading fleets…</div>
+<div class="row">
+<button id="enter" disabled>🥽 Enter VR</button>
+<button id="new" class="alt">↻ New game</button>
+<a class="btn alt" href="../">← Battleship</a>
+</div>
+<div class="small">Quest: Enter VR, point a controller at the candy fleet (left board), pull the trigger to fire. Your popcorn fleet is on the right. No headset? Drag to look, tap a square to fire. · v1.4.9</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+//CORE START (pure logic, unit-tested headless)
+const N=10;
+const SHIP_DEFS=[{name:'Nebula Carrier',len:5},{name:'Star Battleship',len:4},{name:'Ion Cruiser',len:3},{name:'Deep Sub',len:3},{name:'Pulse Destroyer',len:2}];
+const key=(r,c)=>r+','+c;
+function placeFleet(rng){rng=rng||Math.random;const taken=new Set(),ships=[];
+ for(const def of SHIP_DEFS){let cells=null;
+  for(let t=0;t<500&&!cells;t++){const horiz=rng()<.5;
+   const r=Math.floor(rng()*(horiz?N:N-def.len+1)),c=Math.floor(rng()*(horiz?N-def.len+1:N));
+   const cand=[];for(let i=0;i<def.len;i++)cand.push([horiz?r:r+i,horiz?c+i:c]);
+   if(cand.every(([rr,cc])=>!taken.has(key(rr,cc))))cells=cand;}
+  cells.forEach(([r,c])=>taken.add(key(r,c)));
+  ships.push({name:def.name,len:def.len,cells,hits:0,sunk:false});}
+ return ships;}
+function shipAt(ships,r,c){return ships.find(s=>s.cells.some(([rr,cc])=>rr===r&&cc===c))||null;}
+function fireAt(ships,shots,r,c){const k=key(r,c);
+ if(shots.has(k))return{result:'repeat',r,c};
+ shots.add(k);const ship=shipAt(ships,r,c);
+ if(!ship)return{result:'miss',r,c};
+ ship.hits++;if(ship.hits>=ship.len){ship.sunk=true;return{result:'sunk',r,c,ship};}
+ return{result:'hit',r,c,ship};}
+function botPick(shots,unsunkHits,rng){rng=rng||Math.random;
+ const open=(r,c)=>r>=0&&r<N&&c>=0&&c<N&&!shots.has(key(r,c));
+ const pick=list=>list.length?list[Math.floor(rng()*list.length)]:null;
+ if(unsunkHits.length>=2){const rows=new Set(unsunkHits.map(h=>h[0])),cols=new Set(unsunkHits.map(h=>h[1]));
+  let ends=[];
+  if(rows.size===1){const r=unsunkHits[0][0],cs=unsunkHits.map(h=>h[1]);
+   ends=[[r,Math.min(...cs)-1],[r,Math.max(...cs)+1]];}
+  else if(cols.size===1){const c=unsunkHits[0][1],rs=unsunkHits.map(h=>h[0]);
+   ends=[[Math.min(...rs)-1,c],[Math.max(...rs)+1,c]];}
+  const p=pick(ends.filter(([r,c])=>open(r,c)));if(p)return p;}
+ if(unsunkHits.length){const cand=[];
+  for(const[r,c]of unsunkHits)for(const[dr,dc]of[[-1,0],[1,0],[0,-1],[0,1]])
+   if(open(r+dr,c+dc))cand.push([r+dr,c+dc]);
+  const p=pick(cand);if(p)return p;}
+ const hunt=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)
+  if(open(r,c)&&(r+c)%2===0)hunt.push([r,c]);
+ if(hunt.length)return pick(hunt);
+ const any=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(open(r,c))any.push([r,c]);
+ return pick(any);}
+function createBattle(rng){return{playerShips:placeFleet(rng),enemyShips:placeFleet(rng),
+ playerShots:new Set(),enemyShots:new Set(),botHits:[],over:false,winner:null};}
+function playerFire(st,r,c){if(st.over)return{result:'over',r,c};
+ const res=fireAt(st.enemyShips,st.playerShots,r,c);
+ if(res.result!=='repeat'&&st.enemyShips.every(s=>s.sunk)){st.over=true;st.winner='player';}
+ return res;}
+function botFire(st,rng){if(st.over)return{result:'over'};
+ const spot=botPick(st.enemyShots,st.botHits,rng);if(!spot)return{result:'none'};
+ const res=fireAt(st.playerShips,st.enemyShots,spot[0],spot[1]);
+ if(res.result==='hit')st.botHits.push([spot[0],spot[1]]);
+ if(res.result==='sunk')st.botHits=st.botHits.filter(([r,c])=>!res.ship.cells.some(([rr,cc])=>rr===r&&cc===c));
+ if(st.playerShips.every(s=>s.sunk)){st.over=true;st.winner='bot';}
+ return res;}
+//CORE END
+const statusEl=document.getElementById('status');
+let game=null,busy=false;
+const coord=(r,c)=>'ABCDEFGHIJ'[c]+(r+1);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x070826);scene.fog=new THREE.Fog(0x070826,7,22);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,100);
+const rig=new THREE.Group();rig.position.set(0,1.55,.55);rig.add(camera);scene.add(rig);
+scene.add(new THREE.HemisphereLight(0xffffff,0x223355,1.7));
+const glow=new THREE.PointLight(0x38bdf8,26,18);glow.position.set(0,3.2,-1.5);scene.add(glow);
+const glow2=new THREE.PointLight(0xf472b6,14,14);glow2.position.set(-2.4,2.2,-2);scene.add(glow2);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(8,64),new THREE.MeshStandardMaterial({color:0x0d1533,roughness:.4,metalness:.2}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+const grid=new THREE.PolarGridHelper(8,16,8,64,0x0ea5e9,0x334155);grid.position.y=.01;scene.add(grid);
+const wall=new THREE.Mesh(new THREE.CylinderGeometry(8,8,5,48,1,true),new THREE.MeshStandardMaterial({color:0x0a1030,side:THREE.BackSide}));
+wall.position.y=2.5;scene.add(wall);
+function textPanel(text,w,h,fg){const c=document.createElement('canvas');c.width=1024;c.height=Math.max(64,Math.round(1024*h/w));
+ const x=c.getContext('2d');x.fillStyle=fg;x.font='900 '+(c.height*.52)+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(text,c.width/2,c.height/2);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));}
+const sign=textPanel('🍿 BATTLESHIP VR 🍬',4.6,.72,'#bae6fd');sign.position.set(0,3.15,-4.6);scene.add(sign);
+const statusCanvas=document.createElement('canvas');statusCanvas.width=1400;statusCanvas.height=128;
+const statusTex=new THREE.CanvasTexture(statusCanvas);statusTex.colorSpace=THREE.SRGBColorSpace;
+const statusPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.21),new THREE.MeshBasicMaterial({map:statusTex,transparent:true}));
+statusPanel.position.set(0,2.42,-2.15);scene.add(statusPanel);
+function setStatus(s){statusEl.textContent=s;const x=statusCanvas.getContext('2d');
+ x.clearRect(0,0,1400,128);x.fillStyle='rgba(6,20,32,.88)';x.beginPath();
+ if(x.roundRect)x.roundRect(6,6,1388,116,34);else x.rect(6,6,1388,116);x.fill();
+ x.strokeStyle='#38bdf8';x.lineWidth=5;x.stroke();x.fillStyle='#ecfeff';
+ let fs=46;x.font='800 '+fs+'px system-ui';
+ while(x.measureText(s).width>1330&&fs>24){fs-=3;x.font='800 '+fs+'px system-ui';}
+ x.textAlign='center';x.textBaseline='middle';x.fillText(s,700,66);statusTex.needsUpdate=true;}
+const CELL=.118,interactables=[];
+function makeBoard(cx,title,titleColor){const g=new THREE.Group();g.position.set(cx,1.52,-2.15);scene.add(g);
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(CELL*N+.1,CELL*N+.1,.05),
+  new THREE.MeshStandardMaterial({color:0x172554,roughness:.45,metalness:.25}));
+ frame.position.z=-.035;g.add(frame);
+ const t=textPanel(title,1.15,.17,titleColor);t.position.set(0,CELL*N/2+.17,.02);g.add(t);
+ const cells=[];
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(CELL*.94,CELL*.94,.035),
+   new THREE.MeshStandardMaterial({color:(r+c)%2?0x0c4a6e:0x075985,roughness:.5,emissive:0x000000}));
+  m.position.set((c-(N-1)/2)*CELL,((N-1)/2-r)*CELL,0);m.userData.cell=[r,c];g.add(m);cells.push(m);}
+ for(let c=0;c<N;c++){const t2=textPanel('ABCDEFGHIJ'[c],.07,.07,'#bae6fd');
+  t2.position.set((c-(N-1)/2)*CELL,CELL*N/2+.055,.02);g.add(t2);
+  const n2=textPanel(String(c+1),.07,.07,'#bae6fd');
+  n2.position.set(-CELL*N/2-.065,((N-1)/2-c)*CELL,.02);g.add(n2);}
+ const dyn=new THREE.Group();g.add(dyn);
+ return{group:g,cells,dyn};}
+const enemyBoard=makeBoard(-.78,'🍬 CANDY FLEET — FIRE!','#fbcfe8');
+const playerBoard=makeBoard(.78,'🍿 YOUR FLEET','#fde68a');
+enemyBoard.cells.forEach(m=>{m.userData.action=()=>fire(m.userData.cell[0],m.userData.cell[1]);interactables.push(m);});
+function makeButton(text,x,y,w,action,bg){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.24,.05),
+  new THREE.MeshStandardMaterial({color:bg,roughness:.4,emissive:0x000000}));
+ m.position.set(x,y,-2.05);const t=textPanel(text,w*.94,.17,'#ffffff');t.position.z=.035;m.add(t);
+ m.userData.action=action;scene.add(m);interactables.push(m);return m;}
+makeButton('↻ NEW GAME',0,.62,.78,()=>reset(),0x9a3412);
+const creamMat=new THREE.MeshStandardMaterial({color:0xfff7dd,roughness:.5});
+const goldMat=new THREE.MeshStandardMaterial({color:0xffb703,roughness:.45});
+const sunkMat=new THREE.MeshStandardMaterial({color:0x7f1d1d,roughness:.55});
+const hitMat=new THREE.MeshBasicMaterial({color:0xef4444});
+const flameMat=new THREE.MeshBasicMaterial({color:0xf97316});
+const missMat=new THREE.MeshBasicMaterial({color:0xbae6fd});
+function shipMesh(ship,mat,popcorn){const cells=ship.cells;
+ const horiz=cells[0][0]===cells[cells.length-1][0];
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(horiz?CELL*ship.len*.92:CELL*.62,horiz?CELL*.62:CELL*ship.len*.92,.05),mat);
+ g.add(body);
+ if(popcorn)for(const[r,c]of cells){const s=new THREE.Mesh(new THREE.SphereGeometry(CELL*.3,12,10),creamMat);
+  s.position.set((c-cells[0][1]-(horiz?(ship.len-1)/2:0))*CELL,(cells[0][0]-r+(horiz?0:(ship.len-1)/2))*CELL,.05);g.add(s);}
+ const mid=cells[Math.floor(cells.length/2)];
+ const avgR=cells.reduce((a,x)=>a+x[0],0)/cells.length,avgC=cells.reduce((a,x)=>a+x[1],0)/cells.length;
+ g.position.set((avgC-(N-1)/2)*CELL,((N-1)/2-avgR)*CELL,.035);return g;}
+function syncBoard(board,ships,shots,revealShips){
+ while(board.dyn.children.length)board.dyn.remove(board.dyn.children[0]);
+ for(const m of board.cells){const[r,c]=m.userData.cell;const ship=shipAt(ships,r,c);
+  const shot=shots.has(key(r,c));
+  m.material.color.set(shot&&ship?0x991b1b:(r+c)%2?0x0c4a6e:0x075985);}
+ for(const ship of ships)if(revealShips||ship.sunk)
+  board.dyn.add(shipMesh(ship,ship.sunk?sunkMat:goldMat,revealShips&&!ship.sunk));
+ for(const k of shots){const[r,c]=k.split(',').map(Number);const ship=shipAt(ships,r,c);
+  let marker;
+  if(ship){marker=new THREE.Group();
+   const ball=new THREE.Mesh(new THREE.SphereGeometry(CELL*.3,14,10),hitMat);marker.add(ball);
+   const flame=new THREE.Mesh(new THREE.ConeGeometry(CELL*.22,CELL*.55,12),flameMat);
+   flame.position.y=CELL*.38;marker.add(flame);}
+  else marker=new THREE.Mesh(new THREE.CircleGeometry(CELL*.26,20),missMat);
+  marker.position.set((c-(N-1)/2)*CELL,((N-1)/2-r)*CELL,.075);board.dyn.add(marker);}}
+function sync(){syncBoard(enemyBoard,game.enemyShips,game.playerShots,false);
+ syncBoard(playerBoard,game.playerShips,game.enemyShots,true);}
+function describe(res,who){const at=coord(res.r,res.c);
+ if(res.result==='miss')return who+' '+at+' — 💦 miss';
+ if(res.result==='hit')return who+' '+at+' — 💥 HIT!';
+ if(res.result==='sunk')return who+' '+at+' — 🔥 SUNK the '+res.ship.name+'!';
+ return who+' '+at;}
+function fire(r,c){if(busy||!game||game.over)return;
+ const res=playerFire(game,r,c);
+ if(res.result==='repeat'){setStatus(coord(r,c)+' already fired at — pick another square');return;}
+ sync();
+ if(game.over){setStatus('🏆 YOU WIN! Candy fleet sunk! Point at NEW GAME to play again');return;}
+ busy=true;setStatus(describe(res,'You fired')+' · Bot firing…');
+ setTimeout(()=>{const bres=botFire(game);sync();busy=false;
+  if(game.over)setStatus('💀 Bot wins — your fleet is sunk. Point at NEW GAME to retry');
+  else setStatus(describe(res,'You')+' · '+describe(bres,'Bot')+' · Your shot!');},750);}
+function reset(){game=createBattle();busy=false;sync();
+ setStatus('Your shot — point at the candy fleet and fire!');}
+let hovered=null;
+function setHover(m){if(hovered===m)return;
+ if(hovered&&hovered.material.emissive)hovered.material.emissive.setHex(0x000000);
+ hovered=m;
+ if(m&&m.material.emissive)m.material.emissive.setHex(0x92600a);}
+const raycaster=new THREE.Raycaster(),tempM=new THREE.Matrix4();
+function rayFrom(ctl){tempM.identity().extractRotation(ctl.matrixWorld);
+ return new THREE.Ray(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
+  new THREE.Vector3(0,0,-1).applyMatrix4(tempM));}
+function pick(ray){raycaster.ray.copy(ray);
+ const hit=raycaster.intersectObjects(interactables,false)[0];
+ if(hit&&hit.object.userData.action)hit.object.userData.action();}
+const controllers=[];
+[0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-4)]),
+  new THREE.LineBasicMaterial({color:0xfacc15}));ctl.add(line);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),new THREE.MeshBasicMaterial({color:0xfacc15}));
+ dot.position.z=-.05;ctl.add(dot);
+ ctl.addEventListener('selectstart',()=>pick(rayFrom(ctl)));
+ rig.add(ctl);controllers.push(ctl);});
+let drag=null,moved=0,yaw=0,pitch=-.08;
+addEventListener('pointerdown',e=>{if(e.target.closest('#ui'))return;drag=[e.clientX,e.clientY];moved=0;});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+ moved+=Math.abs(dx)+Math.abs(dy);yaw=Math.max(-.9,Math.min(.9,yaw-dx*.004));
+ pitch=Math.max(-.8,Math.min(.4,pitch-dy*.004));drag=[e.clientX,e.clientY];});
+addEventListener('pointerup',e=>{const wasDrag=moved>8;drag=null;
+ if(wasDrag||renderer.xr.isPresenting||e.target.closest('#ui'))return;
+ const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ raycaster.setFromCamera(mouse,camera);pick(raycaster.ray);});
+document.getElementById('new').onclick=()=>reset();
+const enterBtn=document.getElementById('enter');
+if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{enterBtn.disabled=!ok;}).catch(()=>{});}
+enterBtn.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
+ await renderer.xr.setSession(s);document.getElementById('ui').style.display='none';
+ s.addEventListener('end',()=>{document.getElementById('ui').style.display='flex';});}
+ catch(e){setStatus('VR could not start: '+e.message);}};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+reset();
+renderer.setAnimationLoop(()=>{if(!renderer.xr.isPresenting){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;}
+ else{let found=null;
+  for(const ctl of controllers){raycaster.ray.copy(rayFrom(ctl));
+   const hit=raycaster.intersectObjects(interactables,false)[0];
+   if(hit){found=hit.object;break;}}
+  setHover(found);}
+ sign.position.y=3.15+Math.sin(performance.now()*.001)*.05;renderer.render(scene,camera);});
+</script></body></html>
